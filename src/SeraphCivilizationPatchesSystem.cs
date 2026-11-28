@@ -29,6 +29,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private QuarryLoadShaders? quarryShaders;
     private QuarryShipCompatibility? quarryShip;
     private ChromiumSulfateCookingCompatibility? chromiumSulfate;
+    private RusticCookeryCompatibility? rusticCookery;
     private PieBarrelTextureCompatibility? pieBarrelTexture;
     private EnvelopeEngravingCompatibility? envelopeEngraving;
     private CandelaClickUpTorchesCompatibility? candelaClickUpTorches;
@@ -56,6 +57,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         quarryDrag = QuarryDragCompatibility.TryCreate(api);
         quarryShip = QuarryShipCompatibility.TryCreate(api);
         chromiumSulfate = ChromiumSulfateCookingCompatibility.TryCreate(api);
+        api.RegisterBlockEntityBehaviorClass("VsscpmodCookingTopDishMesh", typeof(CookingTopDishMesh));
+        rusticCookery = RusticCookeryCompatibility.TryCreate(api);
         vintageCanvasPaint = VintageCanvasPaintCompatibility.TryCreate(api);
         candelaClickUpTorches = CandelaClickUpTorchesCompatibility.TryCreate(api);
         billpostingInteraction = BillpostingInteractionCompatibility.TryCreate(api);
@@ -137,6 +140,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         pieBarrelTexture = null;
         chromiumSulfate?.Dispose();
         chromiumSulfate = null;
+        rusticCookery?.Dispose();
+        rusticCookery = null;
         toolsmithCrafting?.Dispose();
         toolsmithCrafting = null;
         quarryShip?.Dispose();

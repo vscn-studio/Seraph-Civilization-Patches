@@ -1,0 +1,16 @@
+[
+  {
+    "file": "stonebakeoven:blocktypes/ovencookingtop*",
+    "op": "add",
+    "path": "/behaviors",
+    "value": [{ "name": "RusticCookeryBraising" }],
+    "dependsOn": [{ "modid": "stonebakeoven" }, { "modid": "rusticcookery" }]
+  },
+  {
+    "file": "stonebakeoven:blocktypes/ovencookingtop*",
+    "op": "add",
+    "path": "/entityBehaviors",
+    "value": [{ "name": "RusticCookeryBraisingSound" }, { "name": "VsscpmodCookingTopDishMesh" }],
+    "dependsOn": [{ "modid": "stonebakeoven" }, { "modid": "rusticcookery" }]
+  }
+]

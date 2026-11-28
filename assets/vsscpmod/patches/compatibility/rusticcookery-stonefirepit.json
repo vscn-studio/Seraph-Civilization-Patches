@@ -1,0 +1,16 @@
+[
+  {
+    "file": "vsslssmod:blocktypes/stonefirepit.json",
+    "op": "add",
+    "path": "/behaviors/0",
+    "value": { "name": "RusticCookeryBraising" },
+    "dependsOn": [{ "modid": "vsslssmod" }, { "modid": "rusticcookery" }]
+  },
+  {
+    "file": "vsslssmod:blocktypes/stonefirepit.json",
+    "op": "add",
+    "path": "/entityBehaviors/-",
+    "value": { "name": "RusticCookeryBraisingSound" },
+    "dependsOn": [{ "modid": "vsslssmod" }, { "modid": "rusticcookery" }]
+  }
+]
