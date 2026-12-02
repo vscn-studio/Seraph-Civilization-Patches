@@ -1,0 +1,42 @@
+{
+  "code": "carriageshaft",
+  "enabled": false,
+  "maxStackSize": 1,
+  "shape": {
+    "base": "vsscpmod:item/carriage-shaft-12-2-vs"
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ]
+  },
+  "attributes": {
+    "handbook": {
+      "extraSections": [
+        { "title": "vsscpmod:horse-cart-guide-section", "text": "vsscpmod:horse-cart-guide-link" }
+      ]
+    },
+    "attachableToEntity": {
+      "categoryCode": "vsscpmod-carriageshaft",
+      "attachedShape": {
+        "base": "vsscpmod:item/carriage-shaft-12-2-vs"
+      }
+    }
+  },
+  "guiTransform": {
+    "translation": {
+      "x": -1,
+      "y": 3,
+      "z": 0
+    },
+    "rotation": {
+      "x": -25,
+      "y": 32,
+      "z": 0
+    },
+    "scale": 0.65
+  }
+}

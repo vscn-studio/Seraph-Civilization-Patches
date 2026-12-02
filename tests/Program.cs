@@ -22,6 +22,7 @@ switch (suite)
         InventoryDiagnosticsChecks.Run();
         break;
     case "quarry": QuarryChecks.Run(root); break;
+    case "horse-cart": HorseCartChecks.Run(root, extra); break;
     case "candela": CandelaChecks.Run(game); break;
     case "coexistence": CoexistenceChecks.Run(root, game); break;
     case "rkn": RknChecks.Run(root, extra); break;

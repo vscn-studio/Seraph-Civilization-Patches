@@ -1,0 +1,18 @@
+[
+  {
+    "file": "cartwrightscaravan:entities/nonliving/cart.json",
+    "op": "add",
+    "path": "/server/behaviors/0",
+    "value": { "code": "VsscpmodHorseCart" },
+    "dependsOn": [{ "modid": "cartwrightscaravan" }, { "modid": "equusferus" }],
+    "side": "server"
+  },
+  {
+    "file": "cartwrightscaravan:entities/nonliving/cart.json",
+    "op": "add",
+    "path": "/client/behaviors/0",
+    "value": { "code": "VsscpmodHorseCart" },
+    "dependsOn": [{ "modid": "cartwrightscaravan" }, { "modid": "equusferus" }],
+    "side": "server"
+  }
+]

@@ -1,6 +1,6 @@
 # Seraph Civilization Patches
 
-Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.3`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
+Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.4`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
 
 ## 功能
 
@@ -10,6 +10,7 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | 搬运 | Logging 与 Carry On 树干库存保护、搬运解锁，石板负重、背包栏位和容器限制 |
 | 方块 | 围栏连接变化时保留加固与锁定数据，Fields of Salt 岩石连接兼容 |
 | 车船与石板 | 车船连续货位占用、石板装卸、铁链牵引、草地选中修复、光照与投影 |
+| 马拉手推车 | Equus 成年马可通过马辕牵引 Cartwright’s Caravan 的宽车和窄车。制作、挂接和解挂步骤见游戏内生存手册《马拉手推车》。 |
 | 渲染 | Toolsmith 和玩家网格恢复，Dead 存活玩家可见性兼容，披风渲染恢复及失效纹理图集防护 |
 | 界面 | 创意分类滚动、Jaunt 骑乘 HUD、Komet 快捷键和中文字体兼容 |
 | 技能与生理 | Seraph Leveling 与 SLSS 技能效果面板，满足兼容条件时迁移旧 BodyPhys 营养数据 |
@@ -77,5 +78,7 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | `Logs/client-main.log`、`Logs/client-debug.log` | 客户端渲染、兼容及库存诊断日志 |
 
 ## 版权
+
+马辕模型作者为 KitamuraEri。
 
 Copyright (c) 2026 HansJack。采用 MIT 许可证，完整条款见 LICENSE。

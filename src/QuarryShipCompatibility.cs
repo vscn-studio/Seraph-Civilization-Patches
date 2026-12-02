@@ -69,6 +69,8 @@ internal sealed class QuarryShipCompatibility : IDisposable
         if (!api.ModLoader.IsModEnabled("shipwright") && !api.ModLoader.IsModEnabled("cartwrightscaravan")) return null;
         if (owners.Count == 0)
         {
+            harmony.Patch(AccessTools.Method(typeof(EntityBehaviorEllipsoidalRepulseAgents), nameof(EntityBehaviorEllipsoidalRepulseAgents.Repulse)),
+                prefix: new HarmonyMethod(typeof(HorseCartBehavior), nameof(HorseCartBehavior.BeforeCartRepulse)));
             harmony.Patch(AccessTools.Method(typeof(EntityBehaviorAttachable), nameof(EntityBehaviorAttachable.Initialize)),
                 postfix: new HarmonyMethod(typeof(QuarryShipCompatibility), nameof(InitializeSlots)));
             harmony.Patch(AccessTools.Method(typeof(EntityBehaviorAttachable), nameof(EntityBehaviorAttachable.GetSlotIndexFromSelectionBoxIndex)),
@@ -94,6 +96,18 @@ internal sealed class QuarryShipCompatibility : IDisposable
     private static void InitializeSlots(EntityBehaviorAttachable __instance, WearableSlotConfig[] ___wearableSlots)
     {
         var entity = __instance.entity;
+        if (entity.Code?.Domain == "equusferus" && entity.GetBehavior<HorseHitchBehavior>() != null)
+        {
+            var horseInventory = __instance.Inventory;
+            for (int i = 0; i < horseInventory.Count; i++)
+            {
+                if (___wearableSlots[i].AttachmentPointCode != HorseHitchBehavior.Blanket
+                    || horseInventory[i] is not ItemSlotWearable slot) continue;
+                horseInventory[i] = new HorseHitchSlot(horseInventory, slot.canHoldWearableCodes, entity)
+                    { Itemstack = slot.Itemstack, StorageType = slot.StorageType };
+            }
+            return;
+        }
         string category;
         if (QuarryShipCargoBehavior.IsShip(entity) && entity.Api.ModLoader.IsModEnabled("shipwright")) category = "chest";
         else if (QuarryShipCargoBehavior.IsCart(entity) && entity.Api.ModLoader.IsModEnabled("cartwrightscaravan")) category = "storage";

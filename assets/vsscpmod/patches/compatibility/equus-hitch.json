@@ -1,0 +1,32 @@
+[
+  {
+    "file": "vsscpmod:itemtypes/carriageshaft.json", "side": "server",
+    "dependsOn": [{"modid":"equusferus"},{"modid":"cartwrightscaravan"}],
+    "op": "replace", "path": "/enabled", "value": true
+  },
+  {
+    "file": "vsscpmod:recipes/grid/carriageshaft.json", "side": "server",
+    "dependsOn": [{"modid":"equusferus"},{"modid":"cartwrightscaravan"}],
+    "op": "replace", "path": "/enabled", "value": true
+  },
+  {
+    "file": "equusferus:entities/ferus/ferus.json", "side": "server",
+    "dependsOn": [{"modid":"equusferus"},{"modid":"cartwrightscaravan"}],
+    "op": "add", "path": "/behaviorConfigs/rideableaccessories/wearableSlots/1/forCategoryCodes/-", "value": "vsscpmod-carriageshaft"
+  },
+  {
+    "file": "equusferus:entities/ferus/ferus.json", "side": "server",
+    "dependsOn": [{"modid":"equusferus"},{"modid":"cartwrightscaravan"}],
+    "op": "add", "path": "/client/behaviors/0", "value": {"code":"VsscpmodHorseHitch"}
+  },
+  {
+    "file": "equusferus:entities/ferus/ferus.json", "side": "server",
+    "dependsOn": [{"modid":"equusferus"},{"modid":"cartwrightscaravan"}],
+    "op": "add", "path": "/server/behaviors/0", "value": {"code":"VsscpmodHorseHitch"}
+  },
+  {
+    "file": "cartwrightscaravan:entities/nonliving/cart.json", "side": "server",
+    "dependsOn": [{"modid":"equusferus"},{"modid":"cartwrightscaravan"}],
+    "op": "replace", "path": "/client/renderer", "value": "VsscpmodHitchedCart"
+  }
+]

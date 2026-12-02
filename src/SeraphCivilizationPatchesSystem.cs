@@ -1,6 +1,7 @@
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
+using Vintagestory.GameContent;
 
 namespace SeraphCivilizationPatches;
 
@@ -28,6 +29,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private QuarryDragCompatibility? quarryDrag;
     private QuarryLoadShaders? quarryShaders;
     private QuarryShipCompatibility? quarryShip;
+    private ICoreClientAPI? cartClient;
     private ChromiumSulfateCookingCompatibility? chromiumSulfate;
     private RusticCookeryCompatibility? rusticCookery;
     private PieBarrelTextureCompatibility? pieBarrelTexture;
@@ -50,6 +52,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     {
         api.RegisterBlockBehaviorClass("VsscpmodQuarryShipCargo", typeof(QuarryShipCargoBehavior));
         api.RegisterEntity("VsscpmodQuarryDrag", typeof(EntityQuarryDrag));
+        api.RegisterEntityBehaviorClass("VsscpmodHorseCart", typeof(HorseCartBehavior));
+        api.RegisterEntityBehaviorClass("VsscpmodHorseHitch", typeof(HorseHitchBehavior));
         ModCommands.Root(api);
         fenceReinforcement = FenceReinforcementCompatibility.TryCreate(api);
         loggingCarryOn = LoggingCarryOnCompatibility.TryCreate(api);
@@ -73,12 +77,19 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         rknCrafting = RknCraftingCompatibility.TryCreate(api);
         toolsmithCrafting = ToolsmithCraftingCompatibility.TryCreate(api);
         rknCrafting?.RegisterRecoveryCommand(api);
-        api.Logger.Notification("[vsscpmod] 1.0.2 loaded. Information restrictions are configurable with /vsscpmod info reload; RKN crafting support is optional.");
+        api.Logger.Notification($"[vsscpmod] {Mod.Info.Version} loaded. Information restrictions are configurable with /vsscpmod info reload; RKN crafting support is optional.");
     }
 
     public override void StartClientSide(ICoreClientAPI api)
     {
+        if (api.ModLoader.IsModEnabled("equusferus") && api.ModLoader.IsModEnabled("cartwrightscaravan"))
+        {
+            cartClient = api;
+            api.Input.InWorldAction += FilterDragInput;
+            api.ModLoader.GetModSystem<ModSystemSurvivalHandbook>().OnInitCustomPages += AddHorseCartGuide;
+        }
         api.RegisterEntityRendererClass("VsscpmodQuarryDrag", typeof(QuarryDragRenderer));
+        api.RegisterEntityRendererClass("VsscpmodHitchedCart", typeof(HitchedCartRenderer));
         quarryShaders = new QuarryLoadShaders(api);
         creativeTabSelector = CreativeTabSelector.TryCreate(api);
         clientMeshRecovery = ClientMeshRecovery.TryCreate(api);
@@ -112,8 +123,40 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         }
     }
 
+    private void AddHorseCartGuide(List<GuiHandbookPage> pages)
+    {
+        var guide = new GuiHandbookTextPage {
+            pageCode = "vsscpmod-horse-cart",
+            Title = "vsscpmod:horse-cart-guide-title",
+            Text = "vsscpmod:horse-cart-guide-text"
+        };
+        guide.Init(cartClient!);
+        pages.Add(guide);
+    }
+
+    private void FilterDragInput(EnumEntityAction action, bool on, ref EnumHandling handled)
+    {
+        if (!on || action is not (EnumEntityAction.Sprint or EnumEntityAction.InWorldRightMouseDown) ||
+            cartClient?.World.Player is not { } player || player.Entity.WatchedAttributes.GetLong(HorseCartBehavior.DragId) == 0 ||
+            !player.Entity.Controls.CtrlKey || !cartClient.Input.InWorldMouseButton.Right) return;
+        var selection = player.CurrentEntitySelection;
+        if (action == EnumEntityAction.InWorldRightMouseDown && selection?.Entity is { } target)
+        {
+            string? point = HorseCartBehavior.SelectedPoint(target, selection);
+            if (target.GetBehavior<HorseHitchBehavior>() != null && point == HorseHitchBehavior.Blanket) return;
+            if (target.GetBehavior<HorseCartBehavior>() != null && point is "MainGripAP" or "RiderGripAP") return;
+        }
+        handled = EnumHandling.PreventDefault;
+    }
+
     public override void Dispose()
     {
+        if (cartClient != null)
+        {
+            cartClient.Input.InWorldAction -= FilterDragInput;
+            cartClient.ModLoader.GetModSystem<ModSystemSurvivalHandbook>().OnInitCustomPages -= AddHorseCartGuide;
+        }
+        cartClient = null;
         quarryShaders?.Dispose();
         quarryShaders = null;
         creativeTabSelector?.Dispose();

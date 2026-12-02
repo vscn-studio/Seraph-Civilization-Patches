@@ -1,0 +1,271 @@
+{
+	"editor": {
+		"backDropShape": "",
+		"collapsedPaths": "",
+		"allAngles": false,
+		"entityTextureMode": false,
+		"singleTexture": false,
+		"vsFormatConverted": true
+	},
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textureSizes": {
+		"oak-debarked": [16, 16],
+		"oak-quad-end": [16, 16],
+		"oak1-planks": [16, 16],
+		"aged-debarked": [16, 16],
+		"iron1-sheet": [16, 16],
+		"iron-ingot": [16, 16]
+	},
+	"textures": {
+		"oak-debarked": "game:block/wood/debarked/oak",
+		"oak-quad-end": "game:block/wood/treetrunk/quad/oak",
+		"oak1-planks": "game:block/wood/planks/oak1",
+		"aged-debarked": "game:block/wood/debarked/aged",
+		"iron1-sheet": "game:block/metal/sheet-plain/iron1",
+		"iron-ingot": "game:block/metal/ingot/iron"
+	},
+	"elements": [
+		{
+			"name": "CarriageShaft",
+			"from": [29, -10.375, 5.0184],
+			"to": [29, -10.375, 5.0184],
+			"rotationOrigin": [29, -10.375, 5.0184],
+			"children": [
+				{
+					"name": "Shaft_Left",
+					"from": [0, 0, 0],
+					"to": [0, 0, 0],
+					"rotationOrigin": [0, 0, 0],
+					"children": [
+						{
+							"name": "L_Shaft_1",
+							"from": [-28.2, 9.6, 5.2],
+							"to": [-15.5, 11.4, 7.2],
+							"faces": {
+								"north": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.8]},
+								"east": {"texture": "#oak-debarked", "uv": [0, 0, 2, 1.8]},
+								"south": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.8]},
+								"west": {"texture": "#oak-debarked", "uv": [0, 0, 2, 1.8]},
+								"up": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 2]},
+								"down": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 2], "rotation": 180}
+							}
+						},
+						{
+							"name": "L_Shaft_2",
+							"from": [-15.7, 9.61, 5.21],
+							"to": [-3, 11.39, 7.19],
+							"faces": {
+								"north": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.78]},
+								"east": {"texture": "#oak-debarked", "uv": [0, 0, 1.98, 1.78]},
+								"south": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.78]},
+								"west": {"texture": "#oak-debarked", "uv": [0, 0, 1.98, 1.78]},
+								"up": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.98]},
+								"down": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.98], "rotation": 180}
+							}
+						},
+						{
+							"name": "L_Shaft_Taper",
+							"from": [-30, 9.75, 5.35],
+							"to": [-28.1, 11.25, 7.05],
+							"faces": {
+								"north": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.5]},
+								"east": {"texture": "#oak-debarked", "uv": [0, 0, 1.7, 1.5]},
+								"south": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.5]},
+								"west": {"texture": "#oak-debarked", "uv": [0, 0, 1.7, 1.5]},
+								"up": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.7]},
+								"down": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.7], "rotation": 180}
+							}
+						},
+						{
+							"name": "L_Shaft_Cap",
+							"from": [-31, 9.7, 5.25],
+							"to": [-29.9, 11.3, 7.15],
+							"faces": {
+								"north": {"texture": "#oak-debarked", "uv": [0, 0, 1.1, 1.6]},
+								"east": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.6]},
+								"south": {"texture": "#oak-debarked", "uv": [0, 0, 1.1, 1.6]},
+								"west": {"texture": "#oak-quad-end", "uv": [0, 0, 8, 8]},
+								"up": {"texture": "#oak-debarked", "uv": [0, 0, 1.1, 1.9]},
+								"down": {"texture": "#oak-debarked", "uv": [0, 0, 1.1, 1.9], "rotation": 180}
+							}
+						},
+						{
+							"name": "L_Tug_Band",
+							"from": [-29.4, 9.5, 5.08],
+							"to": [-28.4, 11.5, 7.32],
+							"faces": {
+								"north": {"texture": "#iron1-sheet", "uv": [0, 0, 1, 2]},
+								"east": {"texture": "#iron1-sheet", "uv": [0, 0, 2.24, 2]},
+								"south": {"texture": "#iron1-sheet", "uv": [0, 0, 1, 2]},
+								"west": {"texture": "#iron1-sheet", "uv": [0, 0, 2.24, 2]},
+								"up": {"texture": "#iron1-sheet", "uv": [0, 0, 1, 2.24]},
+								"down": {"texture": "#iron1-sheet", "uv": [0, 0, 1, 2.24], "rotation": 180}
+							}
+						},
+						{
+							"name": "L_Mount_Block",
+							"from": [-3.1, 9.4, 5],
+							"to": [1, 12.4, 7.4],
+							"faces": {
+								"north": {"texture": "#aged-debarked", "uv": [0, 0, 4.1, 3]},
+								"east": {"texture": "#aged-debarked", "uv": [0, 0, 2.4, 3]},
+								"south": {"texture": "#aged-debarked", "uv": [0, 0, 4.1, 3]},
+								"west": {"texture": "#aged-debarked", "uv": [0, 0, 2.4, 3]},
+								"up": {"texture": "#aged-debarked", "uv": [0, 0, 4.1, 2.4]},
+								"down": {"texture": "#aged-debarked", "uv": [0, 0, 4.1, 2.4], "rotation": 180}
+							}
+						}
+					]
+				},
+				{
+					"name": "Shaft_Right",
+					"from": [0, 0, 0],
+					"to": [0, 0, 0],
+					"rotationOrigin": [0, 0, 0],
+					"children": [
+						{
+							"name": "R_Shaft_1",
+							"from": [-28.2, 9.6, -7.2],
+							"to": [-15.5, 11.4, -5.2],
+							"faces": {
+								"north": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.8]},
+								"east": {"texture": "#oak-debarked", "uv": [0, 0, 2, 1.8]},
+								"south": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.8]},
+								"west": {"texture": "#oak-debarked", "uv": [0, 0, 2, 1.8]},
+								"up": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 2]},
+								"down": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 2], "rotation": 180}
+							}
+						},
+						{
+							"name": "R_Shaft_2",
+							"from": [-15.7, 9.61, -7.19],
+							"to": [-3, 11.39, -5.21],
+							"faces": {
+								"north": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.78]},
+								"east": {"texture": "#oak-debarked", "uv": [0, 0, 1.98, 1.78]},
+								"south": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.78]},
+								"west": {"texture": "#oak-debarked", "uv": [0, 0, 1.98, 1.78]},
+								"up": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.98]},
+								"down": {"texture": "#oak-debarked", "uv": [0, 0, 12.7, 1.98], "rotation": 180}
+							}
+						},
+						{
+							"name": "R_Shaft_Taper",
+							"from": [-30, 9.75, -7.05],
+							"to": [-28.1, 11.25, -5.35],
+							"faces": {
+								"north": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.5]},
+								"east": {"texture": "#oak-debarked", "uv": [0, 0, 1.7, 1.5]},
+								"south": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.5]},
+								"west": {"texture": "#oak-debarked", "uv": [0, 0, 1.7, 1.5]},
+								"up": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.7]},
+								"down": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.7], "rotation": 180}
+							}
+						},
+						{
+							"name": "R_Shaft_Cap",
+							"from": [-31, 9.7, -7.15],
+							"to": [-29.9, 11.3, -5.25],
+							"faces": {
+								"north": {"texture": "#oak-debarked", "uv": [0, 0, 1.1, 1.6]},
+								"east": {"texture": "#oak-debarked", "uv": [0, 0, 1.9, 1.6]},
+								"south": {"texture": "#oak-debarked", "uv": [0, 0, 1.1, 1.6]},
+								"west": {"texture": "#oak-quad-end", "uv": [0, 0, 8, 8]},
+								"up": {"texture": "#oak-debarked", "uv": [0, 0, 1.1, 1.9]},
+								"down": {"texture": "#oak-debarked", "uv": [0, 0, 1.1, 1.9], "rotation": 180}
+							}
+						},
+						{
+							"name": "R_Tug_Band",
+							"from": [-29.4, 9.5, -7.32],
+							"to": [-28.4, 11.5, -5.08],
+							"faces": {
+								"north": {"texture": "#iron1-sheet", "uv": [0, 0, 1, 2]},
+								"east": {"texture": "#iron1-sheet", "uv": [0, 0, 2.24, 2]},
+								"south": {"texture": "#iron1-sheet", "uv": [0, 0, 1, 2]},
+								"west": {"texture": "#iron1-sheet", "uv": [0, 0, 2.24, 2]},
+								"up": {"texture": "#iron1-sheet", "uv": [0, 0, 1, 2.24]},
+								"down": {"texture": "#iron1-sheet", "uv": [0, 0, 1, 2.24], "rotation": 180}
+							}
+						},
+						{
+							"name": "R_Mount_Block",
+							"from": [-3.1, 9.4, -7.4],
+							"to": [1, 12.4, -5],
+							"faces": {
+								"north": {"texture": "#aged-debarked", "uv": [0, 0, 4.1, 3]},
+								"east": {"texture": "#aged-debarked", "uv": [0, 0, 2.4, 3]},
+								"south": {"texture": "#aged-debarked", "uv": [0, 0, 4.1, 3]},
+								"west": {"texture": "#aged-debarked", "uv": [0, 0, 2.4, 3]},
+								"up": {"texture": "#aged-debarked", "uv": [0, 0, 4.1, 2.4]},
+								"down": {"texture": "#aged-debarked", "uv": [0, 0, 4.1, 2.4], "rotation": 180}
+							}
+						}
+					]
+				},
+				{
+					"name": "Mount",
+					"from": [0, 0, 0],
+					"to": [0, 0, 0],
+					"rotationOrigin": [0, 0, 0],
+					"children": [
+						{
+							"name": "Cross_Bar",
+							"from": [-4.6, 9.55, -7.4],
+							"to": [-3.2, 11.2, 7.4],
+							"faces": {
+								"north": {"texture": "#oak1-planks", "uv": [0, 0.5, 1.4, 2.15]},
+								"east": {"texture": "#oak1-planks", "uv": [0, 6.5, 14.8, 8.15]},
+								"south": {"texture": "#oak1-planks", "uv": [2, 0.5, 3.4, 2.15]},
+								"west": {"texture": "#oak1-planks", "uv": [0, 2.5, 14.8, 4.15]},
+								"up": {"texture": "#oak1-planks", "uv": [0, 9.5, 14.8, 10.9], "rotation": 90},
+								"down": {"texture": "#oak1-planks", "uv": [0, 13, 14.8, 14.4], "rotation": 270}
+							}
+						},
+						{
+							"name": "Cross_Bar_Pad",
+							"from": [-4.75, 11.2, -3.4],
+							"to": [-3.05, 11.65, 3.4],
+							"faces": {
+								"north": {"texture": "#oak1-planks", "uv": [0, 0.5, 1.7, 0.95]},
+								"east": {"texture": "#oak1-planks", "uv": [0, 3.5, 6.8, 3.95]},
+								"south": {"texture": "#oak1-planks", "uv": [0, 1, 1.7, 1.45]},
+								"west": {"texture": "#oak1-planks", "uv": [0, 4, 6.8, 4.45]},
+								"up": {"texture": "#oak1-planks", "uv": [0, 9, 6.8, 10.7], "rotation": 90},
+								"down": {"texture": "#oak1-planks", "uv": [4, 7, 10.8, 8.7], "rotation": 270}
+							}
+						},
+						{
+							"name": "Pin_L",
+							"from": [-4.4, 9.2, 5.95],
+							"to": [-4, 9.75, 6.45],
+							"faces": {
+								"north": {"texture": "#iron-ingot", "uv": [0, 0, 0.4, 0.55]},
+								"east": {"texture": "#iron-ingot", "uv": [0, 0, 0.5, 0.55]},
+								"south": {"texture": "#iron-ingot", "uv": [0, 0, 0.4, 0.55]},
+								"west": {"texture": "#iron-ingot", "uv": [0, 0, 0.5, 0.55]},
+								"up": {"texture": "#iron-ingot", "uv": [0, 0, 0.4, 0.5]},
+								"down": {"texture": "#iron-ingot", "uv": [0, 0, 0.4, 0.5], "rotation": 180}
+							}
+						},
+						{
+							"name": "Pin_R",
+							"from": [-4.4, 9.2, -6.45],
+							"to": [-4, 9.75, -5.95],
+							"faces": {
+								"north": {"texture": "#iron-ingot", "uv": [0, 0, 0.4, 0.55]},
+								"east": {"texture": "#iron-ingot", "uv": [0, 0, 0.5, 0.55]},
+								"south": {"texture": "#iron-ingot", "uv": [0, 0, 0.4, 0.55]},
+								"west": {"texture": "#iron-ingot", "uv": [0, 0, 0.5, 0.55]},
+								"up": {"texture": "#iron-ingot", "uv": [0, 0, 0.4, 0.5]},
+								"down": {"texture": "#iron-ingot", "uv": [0, 0, 0.4, 0.5], "rotation": 180}
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"animations": []
+}

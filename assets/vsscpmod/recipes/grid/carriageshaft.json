@@ -1,0 +1,20 @@
+{
+  "enabled": false,
+  "ingredientPattern": "P_P,PNP,_P_",
+  "ingredients": {
+    "P": {
+      "type": "item",
+      "code": "game:plank-oak"
+    },
+    "N": {
+      "type": "item",
+      "code": "game:metalnailsandstrips-iron"
+    }
+  },
+  "width": 3,
+  "height": 3,
+  "output": {
+    "type": "item",
+    "code": "vsscpmod:carriageshaft"
+  }
+}

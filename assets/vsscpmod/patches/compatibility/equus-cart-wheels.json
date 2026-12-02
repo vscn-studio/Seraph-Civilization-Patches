@@ -1,0 +1,36 @@
+[
+  {
+    "file": "cartwrightscaravan:shapes/entity/nonliving/basiccart.json",
+    "side": "client",
+    "dependsOn": [{"modid": "cartwrightscaravan"}, {"modid": "equusferus"}],
+    "op": "add",
+    "path": "/animations/-",
+    "value": {
+      "name": "vsscpmodtowheels", "code": "vsscpmodtowheels", "quantityframes": 60,
+      "onActivityStopped": "Rewind", "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {"frame": 0, "elements": {"FrontAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 0, "rotShortestDistanceZ": true}, "BackAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 0, "rotShortestDistanceZ": true}}},
+        {"frame": 15, "elements": {"FrontAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 90, "rotShortestDistanceZ": true}, "BackAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 90, "rotShortestDistanceZ": true}}},
+        {"frame": 30, "elements": {"FrontAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 180, "rotShortestDistanceZ": true}, "BackAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 180, "rotShortestDistanceZ": true}}},
+        {"frame": 45, "elements": {"FrontAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 270, "rotShortestDistanceZ": true}, "BackAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 270, "rotShortestDistanceZ": true}}}
+      ]
+    }
+  },
+  {
+    "file": "cartwrightscaravan:shapes/entity/nonliving/slimcart.json",
+    "side": "client",
+    "dependsOn": [{"modid": "cartwrightscaravan"}, {"modid": "equusferus"}],
+    "op": "add",
+    "path": "/animations/-",
+    "value": {
+      "name": "vsscpmodtowheels", "code": "vsscpmodtowheels", "quantityframes": 60,
+      "onActivityStopped": "Rewind", "onAnimationEnd": "Repeat",
+      "keyframes": [
+        {"frame": 0, "elements": {"FrontAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 0, "rotShortestDistanceZ": true}, "BackAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 0, "rotShortestDistanceZ": true}}},
+        {"frame": 15, "elements": {"FrontAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 90, "rotShortestDistanceZ": true}, "BackAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 90, "rotShortestDistanceZ": true}}},
+        {"frame": 30, "elements": {"FrontAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 180, "rotShortestDistanceZ": true}, "BackAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 180, "rotShortestDistanceZ": true}}},
+        {"frame": 45, "elements": {"FrontAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 270, "rotShortestDistanceZ": true}, "BackAxle": {"rotationX": 0, "rotationY": 0, "rotationZ": 270, "rotShortestDistanceZ": true}}}
+      ]
+    }
+  }
+]
