@@ -136,7 +136,20 @@ static class HorseCartChecks
         bool permitted = true;
         var claims = Proxy.Create<ILandClaimAPI>((m, _) => m.Name == "TryAccess" && permitted);
         var collisions = new CollisionTester();
-        var blocks = Proxy.Create<IBlockAccessor>((_, _) => null);
+        var air = new Block { CollisionBoxes = [] };
+        var wall = new Block { CollisionBoxes = [new Cuboidf(0, 0, 0, 1, 1, 1)], CanStep = false };
+        BlockPos? obstruction = null;
+        var blocks = Proxy.Create<IBlockAccessor>((m, a) => {
+            if (m.Name == "GetBlock" && a![0] is BlockPos p && p.Equals(obstruction)) return wall;
+            if (m.Name == "WalkBlocks" && obstruction is { } b)
+            {
+                var min = (BlockPos)a![0]!;
+                var max = (BlockPos)a[1]!;
+                if (b.X >= min.X && b.X <= max.X && b.Y >= min.Y && b.Y <= max.Y && b.Z >= min.Z && b.Z <= max.Z)
+                    ((Action<Block, int, int, int>)a[2]!)(wall, b.X, b.Y, b.Z);
+            }
+            return m.ReturnType == typeof(Block) ? air : null;
+        });
         EntitySelection selection = new();
         var inventoryManager = Proxy.Create<IPlayerInventoryManager>((_, _) => null);
         OnEntityAction? input = null;
@@ -151,7 +164,8 @@ static class HorseCartChecks
             "get_CollisionTester" => collisions, "get_BlockAccessor" => blocks,
             "GetEntityById" => entities.GetValueOrDefault((long)a![0]!), _ => null
         });
-        var modsLoaded = Proxy.Create<IModLoader>((m, a) => m.Name == "IsModEnabled" && (string?)a![0] == "cartwrightscaravan");
+        var modsLoaded = Proxy.Create<IModLoader>((m, a) => m.Name == "IsModEnabled" &&
+            (string?)a![0] is "cartwrightscaravan" or "equusferus");
         var api = Proxy.Create<ICoreAPI>((m, _) => m.Name switch { "get_Side" => EnumAppSide.Server, "get_ModLoader" => modsLoaded, _ => null });
         var compat = typeof(HorseCartBehavior).Assembly.GetType("SeraphCivilizationPatches.QuarryShipCompatibility");
         using var hooks = (IDisposable)AccessTools.Method(compat, "TryCreate").Invoke(null, [api])!;
@@ -159,6 +173,7 @@ static class HorseCartChecks
         {
             e.Api = api; e.World = world; e.Alive = true;
             e.CollisionBox = new Cuboidf(-.9f, 0, -.9f, .9f, 1.8f, .9f);
+            e.OriginCollisionBox = e.CollisionBox.Clone();
             e.SelectionBox = e.CollisionBox;
             AccessTools.Property(typeof(Entity), "Properties").SetValue(e, new EntityProperties {
                 Client = new([], new()) { Size = 1, Behaviors = [] }, Server = new([], new()) { Behaviors = [] } });
@@ -235,6 +250,11 @@ static class HorseCartChecks
         inventory[0].Itemstack = shaftStack;
         Click(hitch, 2); Click(hitch, 3);
         Check(!horse.WatchedAttributes.HasAttribute("vsscpmodTowedCart"), "pointing at tools never hitches the cart");
+        obstruction = new BlockPos(0, 0, -2, 0);
+        Click(hitch);
+        Check(!horse.WatchedAttributes.HasAttribute("vsscpmodTowedCart") && inventory[0].Itemstack == shaftStack &&
+            rider.WatchedAttributes.GetLong("vsscpmodDraggedCart") == cart.EntityId, "blocked hitch placement keeps the cart in hand");
+        obstruction = null;
         inventory[1].Itemstack = stack; Click(hitch); Click(hitch);
         Check(horse.WatchedAttributes.GetLong("vsscpmodTowedCart") == 2 && !rider.WatchedAttributes.HasAttribute("vsscpmodDraggedCart") &&
             inventory[0].Itemstack == shaftStack && !inventory[0].CanTake() && inventory[0].GetRemainingSlotSpace(stack) == 0 && !inventory[0].CanHold(new DummySlot(stack)) &&
@@ -252,7 +272,8 @@ static class HorseCartChecks
         entities.Remove(1); behavior.OnGameTick(0.05f); entities.Add(1, horse);
         horse.Pos.X = 5; cart.Pos.Motion.Y = -0.2;
         behavior.OnGameTick(0.05f);
-        Check(cart.Pos.X > 0 && cart.Pos.Yaw != horse.Pos.Yaw && cart.Pos.Motion.Y == -0.2, "saved link resumes with actual displacement and gravity preserved");
+        Check(cart.Pos.X == horse.Pos.X && cart.Pos.Yaw == horse.Pos.Yaw && cart.Pos.Motion.Y == 0,
+            "saved link resumes with one heading and no independent cart gravity");
         for (int i = 0; i < 20; i++) behavior.OnGameTick(.05f);
         for (int i = 0; i < 90; i++)
         {
@@ -286,8 +307,60 @@ static class HorseCartChecks
             inventory[0].Itemstack == shaftStack && inventory[0].CanTake(), "unhitch keeps the same removable shafts");
         rider.Controls.ShiftKey = false; Click(behavior); Click(hitch);
         Check(horse.WatchedAttributes.GetLong("vsscpmodTowedCart") == 2, "can hitch at blanket slot after release");
-        double parked = cart.Pos.X; horse.Pos.X += 20; behavior.OnGameTick(0.05f);
-        Check(!cart.WatchedAttributes.HasAttribute("vsscpmodTowHorse") && cart.Pos.X == parked, "teleport releases cart in place");
+        horse.Pos.SetPos(10, 4, 10);
+        horse.Pos.Yaw = 0;
+        behavior.OnGameTick(.05f);
+        Check(cart.Pos.X == 10 && cart.Pos.Y == 4 && cart.Pos.Z is > 7 and < 8,
+            "same-dimension relocation keeps the cart at the horse's axle offset");
+
+        var physics = new EntityBehaviorControlledPhysics(horse);
+        var tester = new CachingCollisionTester();
+        AccessTools.Field(typeof(PhysicsBehaviorBase), "collisionTester").SetValue(null, tester);
+        var cartPhysics = new EntityBehaviorControlledPhysics(cart);
+        cart.Pos.Motion.Set(0, -.5, 0);
+        cartPhysics.ApplyTests(cart.Pos, cart.Controls, 1f / 60, false);
+        Check(cart.Pos.Y == horse.Pos.Y && cart.Pos.Motion.Y == 0, "cart physics cannot pull the axle below the joined body");
+        var horseBox = horse.CollisionBox;
+        void Drive(double x)
+        {
+            tester.NewTick(horse.Pos);
+            horse.Pos.Motion.Set(x, 0, 0);
+            physics.ApplyTests(horse.Pos, horse.Controls, 1f / 60, false);
+            behavior.OnGameTick(.05f);
+        }
+        obstruction = new BlockPos(8, 4, 7, 0);
+        for (int i = 0; i < 80; i++) Drive(-.2);
+        Check(horse.Pos.X is > 9.89 and < 9.91 && cart.Pos.X == horse.Pos.X &&
+            horse.CollisionBox == horseBox && inventory[0].Itemstack == shaftStack && !inventory[0].CanTake() &&
+            cart.WatchedAttributes.GetLong("vsscpmodTowHorse") == horse.EntityId,
+            "a wall at the cart stops both bodies under sustained input and retains the equipped shaft");
+        horse.Pos.Yaw = GameMath.PIHALF;
+        Drive(0);
+        Check(Math.Abs(horse.Pos.Yaw) < .01 && cart.Pos.Yaw == horse.Pos.Yaw, "the axle cannot turn through a wall");
+        Drive(.4);
+        Check(horse.Pos.X > 10.29 && cart.Pos.X == horse.Pos.X, "the hitched pair can back away from contact");
+        obstruction = null;
+        Drive(-.8);
+        Check(horse.Pos.X < 9.51 && cart.Pos.X == horse.Pos.X, "removing the wall restores travel without rehitching");
+
+        horse.Pos.SetPos(10, 4, 9.95);
+        cart.Code = new AssetLocation("cartwrightscaravan:cart-slimcart-classic-oak");
+        cart.CollisionBox = new Cuboidf(-.7f, 0, -.7f, .7f, 1.2f, .7f);
+        behavior.OnGameTick(.05f);
+        double axle = cart.Pos.X - horse.Pos.X;
+        // This block ends in front of the axle box and behind the horse box.
+        obstruction = new BlockPos(8, 4, 8, 0);
+        for (int i = 0; i < 10; i++) Drive(-.2);
+        Check(horse.Pos.X is > 9.89 and < 9.91 && Math.Abs(cart.Pos.X - horse.Pos.X - axle) < .0001 &&
+            horse.Pos.Z + horse.CollisionBox.Z1 > 9 && cart.Pos.Z + cart.CollisionBox.Z2 < 8,
+            "an obstacle between the horse and slim cart stops the shared shaft footprint");
+        rider.Pos.SetPos(cart.Pos);
+        rider.Controls.ShiftKey = true;
+        Click(behavior);
+        Check(!cart.WatchedAttributes.HasAttribute("vsscpmodTowHorse") && inventory[0].CanTake() &&
+            inventory[0].Itemstack == shaftStack, "manual release at an obstruction preserves the equipped shaft");
+        Drive(-.4);
+        Check(horse.Pos.X < 9.51 && cart.Pos.X > 9.89, "the unhitched horse regains its own collision box");
     }
 
     private sealed class TestMesh : MeshRef { public override bool Initialized => true; }

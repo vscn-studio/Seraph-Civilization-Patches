@@ -16,9 +16,9 @@ public sealed class HorseCartBehavior(Entity vehicle) : EntityBehavior(vehicle)
     internal const string DragId = "vsscpmodDraggedCart";
     private EntityPlayer? handler;
     private IServerPlayer? dragPlayer;
-    private long lastBlockedHorse;
+    private (long HorseId, string Reason)? lastHitchFailure;
     private const double HandDragSpeed = 3.5; // Blocks per second, independent of separation.
-    private const double BreakDistance = 12;
+    internal HorseCartBody Body { get; } = new(vehicle);
     private long HitchedHorse => entity.WatchedAttributes.GetLong(HorseId);
     private HorseCartPresentation? presentation;
     private readonly EntityPos sweep = new();
@@ -123,7 +123,7 @@ public sealed class HorseCartBehavior(Entity vehicle) : EntityBehavior(vehicle)
         dragPlayer = null;
         if (handler?.WatchedAttributes.GetLong(DragId) == entity.EntityId) handler.WatchedAttributes.RemoveAttribute(DragId);
         handler = null;
-        lastBlockedHorse = 0;
+        lastHitchFailure = null;
     }
 
     private void OnDragInput(EnumEntityAction action, bool on, ref EnumHandling handled)
@@ -138,14 +138,25 @@ public sealed class HorseCartBehavior(Entity vehicle) : EntityBehavior(vehicle)
             !CanUse(horse, p) || !CanUse(entity, p) || entity.GetInterface<IMountable>()?.Controller != null) return;
         if (HorseHitchBehavior.HasShaft(horse) != true)
         {
-            if (lastBlockedHorse != horse.EntityId) Notify(p, "horse-cart-need-shaft");
-            lastBlockedHorse = horse.EntityId;
+            ReportHitchFailure(horse, p, "horse-cart-need-shaft");
+            return;
+        }
+        if (!Body.TryPlaceForHitch(horse))
+        {
+            ReportHitchFailure(horse, p, "horse-cart-need-space");
             return;
         }
         EndDrag();
         horse.WatchedAttributes.SetLong(CartId, entity.EntityId);
         entity.WatchedAttributes.SetLong(HorseId, horse.EntityId);
         Notify(p, "horse-cart-hitched");
+    }
+
+    private void ReportHitchFailure(Entity horse, EntityPlayer player, string reason)
+    {
+        if (lastHitchFailure == (horse.EntityId, reason)) return;
+        Notify(player, reason);
+        lastHitchFailure = (horse.EntityId, reason);
     }
 
     internal void DetachAtHorse(Entity horse, EntityPlayer p)
@@ -167,6 +178,9 @@ public sealed class HorseCartBehavior(Entity vehicle) : EntityBehavior(vehicle)
         {
             if (client.World.Player?.Entity is { } local && local.WatchedAttributes.GetLong(DragId) == entity.EntityId &&
                 local.Controls.CtrlKey && client.Input.InWorldMouseButton.Right) local.Controls.Sprint = false;
+            if (HitchedHorse != 0 && client.World.Player?.Entity.MountedOn?.Entity is { } mount &&
+                mount.EntityId == HitchedHorse && mount.WatchedAttributes.GetLong(CartId) == entity.EntityId)
+                Body.PlaceCart(mount);
             return;
         }
         if (entity.World.Side != EnumAppSide.Server) return;
@@ -196,34 +210,14 @@ public sealed class HorseCartBehavior(Entity vehicle) : EntityBehavior(vehicle)
             return;
         }
         if (!horse.Alive || horse.WatchedAttributes.GetLong(CartId) != entity.EntityId ||
-            horse.Pos.Dimension != entity.Pos.Dimension || entity.Pos.SquareDistanceTo(horse.Pos) > BreakDistance * BreakDistance ||
+            horse.Pos.Dimension != entity.Pos.Dimension ||
             entity.GetInterface<IMountable>()?.Controller != null)
         {
             Release(horse);
             return;
         }
         if (HorseHitchBehavior.HasShaft(horse) == false) { Release(horse); return; }
-        bool slim = entity.Code?.Path.Contains("-slimcart-") == true;
-        double scale = horse.Properties.Client.Size;
-        double sin = Math.Sin(horse.Pos.Yaw), cos = Math.Cos(horse.Pos.Yaw);
-        double tugX = horse.Pos.X + TugForward * scale * sin;
-        double tugZ = horse.Pos.Z + TugForward * scale * cos;
-        double rise = horse.Pos.Y + TugHeight * scale - (entity.Pos.Y + GripHeight);
-        double length = ShaftLength;
-        if (Math.Abs(rise) >= length) { Release(horse); return; }
-
-        // The cart trails on its own bearing. Limit the articulation when backing up
-        // so the axle cannot cross in front of the horse.
-        float bearing = (float)Math.Atan2(tugX - entity.Pos.X, tugZ - entity.Pos.Z);
-        float yaw = horse.Pos.Yaw + Math.Clamp(GameMath.AngleRadDistance(horse.Pos.Yaw, bearing),
-            -GameMath.PI / 3, GameMath.PI / 3);
-        double reach = Math.Sqrt(length * length - rise * rise) + (slim ? SlimGripForward : WideGripForward);
-        double lateral = slim ? SlimGripX : 0;
-        sin = Math.Sin(yaw); cos = Math.Cos(yaw);
-        double targetX = tugX - reach * sin - lateral * cos;
-        double targetZ = tugZ - reach * cos + lateral * sin;
-        MoveTo(targetX, targetZ, yaw);
-        if (Math.Abs(entity.Pos.X - targetX) > .1 || Math.Abs(entity.Pos.Z - targetZ) > .1) Release(horse);
+        Body.PlaceCart(horse);
     }
 
     // Rest-pose coordinates measured from Equus BlanketAP and the two native MainGripAPs.

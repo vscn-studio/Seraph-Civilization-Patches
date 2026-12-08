@@ -69,6 +69,10 @@ internal sealed class QuarryShipCompatibility : IDisposable
         if (!api.ModLoader.IsModEnabled("shipwright") && !api.ModLoader.IsModEnabled("cartwrightscaravan")) return null;
         if (owners.Count == 0)
         {
+            if (api.ModLoader.IsModEnabled("equusferus") && api.ModLoader.IsModEnabled("cartwrightscaravan"))
+                harmony.Patch(AccessTools.Method(typeof(EntityBehaviorControlledPhysics), nameof(EntityBehaviorControlledPhysics.ApplyTests)),
+                    prefix: new HarmonyMethod(typeof(HorseCartBody), nameof(HorseCartBody.BeforePhysics)),
+                    finalizer: new HarmonyMethod(typeof(HorseCartBody), nameof(HorseCartBody.RestorePhysics)));
             harmony.Patch(AccessTools.Method(typeof(EntityBehaviorEllipsoidalRepulseAgents), nameof(EntityBehaviorEllipsoidalRepulseAgents.Repulse)),
                 prefix: new HarmonyMethod(typeof(HorseCartBehavior), nameof(HorseCartBehavior.BeforeCartRepulse)));
             harmony.Patch(AccessTools.Method(typeof(EntityBehaviorAttachable), nameof(EntityBehaviorAttachable.Initialize)),

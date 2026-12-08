@@ -8,6 +8,7 @@
   "horse-cart-grab": "Hold to drag the cart handle",
   "horse-cart-dragging": "Keep holding Ctrl and the right mouse button. Aim at the fitted shafts to hitch.",
   "horse-cart-need-shaft": "Fit carriage shafts in the adult horse’s blanket slot first.",
+  "horse-cart-need-space": "Clear space behind the horse to hitch the cart.",
   "horse-cart-hitch": "Hitch to the carriage shafts",
   "horse-cart-unhitch": "Unhitch cart",
   "horse-cart-hitched": "Cart hitched to a horse.",
