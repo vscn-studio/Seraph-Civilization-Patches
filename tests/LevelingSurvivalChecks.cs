@@ -111,7 +111,10 @@ static class LevelingSurvivalChecks
         }
         enabled.UnionWith(["seraphleveling", "vsslssmod"]);
         var host = new Harmony("vsscpmod.tests.leveling-host");
-        var functionMetrics = AccessTools.Method(coordinator, "FunctionMetrics");
+        // A legacy wrapper may still exist even when Snapshot no longer calls it.
+        var functionMetrics = PatchProcessor.GetOriginalInstructions(AccessTools.Method(coordinator, "Snapshot"))
+            .Select(instruction => instruction.operand).OfType<MethodInfo>()
+            .Single(method => method.DeclaringType == coordinator && method.Name is "BuildFunctionMetrics" or "FunctionMetrics");
         var actionFunctions = AccessTools.Method(coordinator, "ActionFunctions");
         host.Patch(functionMetrics, prefix: new HarmonyMethod(typeof(LevelingSurvivalChecks), nameof(HostMetrics)));
         host.Patch(actionFunctions, prefix: new HarmonyMethod(typeof(LevelingSurvivalChecks), nameof(HostActions)));
@@ -133,7 +136,9 @@ static class LevelingSurvivalChecks
             var session = RuntimeHelpers.GetUninitializedObject(functionMetrics.GetParameters()[0].ParameterType);
             AccessTools.Field(session.GetType(), "<Player>k__BackingField").SetValue(session, p);
             var server = RuntimeHelpers.GetUninitializedObject(coordinator);
-            object[] Snapshot() => ((IEnumerable)functionMetrics.Invoke(server, [session])!).Cast<object>().ToArray();
+            object[] arguments = functionMetrics.GetParameters().Length == 1 ? [session] : [session, Array.CreateInstance(metricType, 0)];
+            object[] Snapshot() => ((IEnumerable)functionMetrics.Invoke(server, arguments)!).Cast<object>().ToArray();
+            Check(Snapshot().Length == 26, $"SLSS Snapshot receives all 25 skills via {functionMetrics.Name}");
             object Row(string stat) => Snapshot().Single(m => (string)Get(m, "Key") == "vsscpmod.skill." + stat);
             double Value(string stat) => (double)Get(Row(stat), "Value");
             var traitCache = AccessTools.Field(leveling, "VanillaTraitsCache").GetValue(null)!;

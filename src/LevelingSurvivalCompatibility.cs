@@ -29,9 +29,14 @@ internal sealed class LevelingSurvivalCompatibility : IDisposable
             try
             {
                 var coordinator = AccessTools.TypeByName("Seraph.Server.ServerCoordinator") ?? throw new TypeLoadException("SLSS ServerCoordinator");
-                var target = RequireMethod(coordinator, "FunctionMetrics");
-                if (target.GetParameters().Length != 1 || !target.ReturnType.IsArray) throw new MissingMethodException("FunctionMetrics(Session) -> PanelMetric[]");
-                player = target.GetParameters()[0].ParameterType.GetProperty("Player") ?? throw new MissingMemberException("Session.Player");
+                // Newer SLSS snapshots call the builder directly, bypassing the legacy wrapper.
+                var builder = AccessTools.DeclaredMethod(coordinator, "BuildFunctionMetrics");
+                var target = builder ?? RequireMethod(coordinator, "FunctionMetrics");
+                var parameters = target.GetParameters();
+                if (!target.ReturnType.IsSZArray || parameters.Length != (builder is null ? 1 : 2)
+                    || (builder is not null && parameters[1].ParameterType != target.ReturnType))
+                    throw new MissingMethodException(coordinator.FullName, target.Name + " signature");
+                player = parameters[0].ParameterType.GetProperty("Player") ?? throw new MissingMemberException("Session.Player");
                 if (!typeof(IServerPlayer).IsAssignableFrom(player.PropertyType)) throw new MissingMemberException("Session.Player type");
                 actions = RequireMethod(coordinator, "ActionFunctions", typeof(Entity));
                 foreach (var name in new[] { "Manipulation", "CanUseActiveHand", "CanDrawBow" }) RequireProperty(actions.ReturnType, name, typeof(bool));
