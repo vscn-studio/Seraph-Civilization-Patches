@@ -1,4 +1,6 @@
 {
+  "door-copy": "Left-click a chiseled block to copy its shape first.",
+  "door-close": "Set the closed door state first.",
   "itemdesc-carriageshaft": "Connects an adult horse to a handcart.",
   "horse-cart-guide-title": "Horse-drawn handcarts",
   "horse-cart-guide-section": "Use",

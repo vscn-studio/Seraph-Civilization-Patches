@@ -1,6 +1,16 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.7 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.8 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+
+## 1.0.8 — 2026-12-15
+
+**中文**
+- 修复 QP 手刨默认模式与显示不一致的问题。手刨和高级缩放仪按实际改动计数，加料失败时保留原体素。没有改动时不播放刨削音效、不消耗耐久，保留上次撤销记录。
+- 首次设置关门直接使用目标形状。更新门状态时由服务端读取复制内容，缺少形状或尚未设好关门状态时提示玩家。联动选择按工具槽隔离，修正数量上限和清空时重复发包的问题。
+
+**English**
+- The QP hand planer now uses the displayed default mode. Hand planers and mega pantographs count successful edits and preserve existing voxels when an addition fails. Unchanged strokes skip sound and wear and preserve the previous undo.
+- Creating a closed door uses the target shape. The server reads the copied shape for state updates and tells players when a copy or closed state is missing. Door selections are separate for each slot, respect the part limit and send a single reset when cleared.
 
 ## 1.0.7 — 2026-12-14
 
@@ -93,7 +103,8 @@
 <details>
 <summary>版本提交记录 / Version commits (UTC+08:00)</summary>
 
-- 1.0.7 — 2026-12-14 23:08:13 · [版本记录 / Version history](https://github.com/vscn-studio/Seraph-Civilization-Patches/commits/main/modinfo.json)
+- 1.0.8 — 2026-12-15 02:41:13 · [版本记录 / Version history](https://github.com/vscn-studio/Seraph-Civilization-Patches/commits/main/modinfo.json)
+- 1.0.7 — 2026-12-14 23:08:13 · [`5b93a96`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/5b93a969608d26010668ee43d46d3ffa729ecb54)
 - 1.0.6 — 2026-12-13 17:28:54 · [`5df1ad4`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/5df1ad40e4c189eb92889e449c57a75bf47f3d13)
 - 1.0.5 — 2026-12-09 00:31:39 · [`0b93d8b`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/0b93d8b7233a0a21ca19726ec079f76fb47b924f)
 - 1.0.4 — 2026-12-02 19:19:09 · [`e71de2c`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/e71de2c697c438982368f2899a84cd4ff89b8129)

@@ -20,6 +20,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private FenceReinforcementCompatibility? fenceReinforcement;
     private InventoryInputDiagnostics? inventoryDiagnostics;
     private JauntArmorCompatibility? jauntArmor;
+    private ChiselToolsCompatibility? chiselTools;
     private JauntStaminaHudCompatibility? jauntStaminaHud;
     private BillpostingFontCompatibility? billpostingFont;
     private BillpostingInteractionCompatibility? billpostingInteraction;
@@ -58,6 +59,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         ModCommands.Root(api);
         fenceReinforcement = FenceReinforcementCompatibility.TryCreate(api);
         jauntArmor = JauntArmorCompatibility.TryCreate(api);
+        chiselTools = ChiselToolsCompatibility.TryCreate(api);
         loggingCarryOn = LoggingCarryOnCompatibility.TryCreate(api);
         quarryCarry = QuarryCarryCompatibility.TryCreate(api);
         quarryDrag = QuarryDragCompatibility.TryCreate(api);
@@ -203,6 +205,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         jauntStaminaHud = null;
         jauntArmor?.Dispose();
         jauntArmor = null;
+        chiselTools?.Dispose();
+        chiselTools = null;
         billpostingFont?.Dispose();
         billpostingFont = null;
         billpostingInteraction?.Dispose();

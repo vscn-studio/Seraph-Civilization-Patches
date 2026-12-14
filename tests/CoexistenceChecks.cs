@@ -47,7 +47,9 @@ static class CoexistenceChecks
         var exemptions = new HashSet<string>();
         AccessTools.Field(restrictionType, "exemptPlayers").SetValue(server, exemptions);
         bool admin = false;
-        var player = Proxy.Create<IPlayer>((m, _) => m.Name switch { "HasPrivilege" => admin, "get_PlayerUID" => "test-player", _ => null });
+        var player = (TestServerPlayer)RuntimeHelpers.GetUninitializedObject(typeof(TestServerPlayer));
+        player.PlayerUID = "test-player";
+        player.PrivilegeCheck = _ => admin;
         bool Restricted() => (bool)AccessTools.Method(restrictionType, "IsRestricted").Invoke(server, [player])!;
         Check(Restricted(), "ordinary players receive default restrictions");
         admin = true; Check(Restricted(), "administrators remain restricted until explicitly exempt");
@@ -89,10 +91,9 @@ static class CoexistenceChecks
             if (m.Name == "UnregisterGameTickListener") listenerRemoved = true;
             return null;
         });
-        var commandPlayer = Proxy.Create<IServerPlayer>((m, a) => m.Name switch {
-            "HasPrivilege" => (string)a![0]! == Privilege.chat || admin,
-            "get_PlayerUID" => "command-player", "get_LanguageCode" => "en", _ => null
-        });
+        var commandPlayer = (TestServerPlayer)RuntimeHelpers.GetUninitializedObject(typeof(TestServerPlayer));
+        commandPlayer.PlayerUID = "command-player";
+        commandPlayer.PrivilegeCheck = privilege => privilege == Privilege.chat || admin;
         var world = Proxy.Create<IServerWorldAccessor>((m, _) => m.Name == "get_AllOnlinePlayers" ? new IPlayer[] { commandPlayer } : null);
         sapi = Proxy.Create<ICoreServerAPI>((m, a) => {
             if (m.Name == "LoadModConfig") { reads.Add((string)a![0]!); return null; }
