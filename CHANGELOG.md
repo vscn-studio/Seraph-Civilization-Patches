@@ -1,0 +1,105 @@
+# 更新日志 / Changelog
+
+本文记录 1.0.0 至 1.0.7 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+
+## 1.0.7 — 2026-12-14
+
+**中文**
+- 修复 Jaunt 3.3.1 处理坐骑受伤时可能导致客户端闪退或服务端断开玩家连接的空引用异常。
+- 检查 `isMountArmor` 时跳过空槽、缺失物品定义或属性的装备。后续有效护甲仍按 Jaunt 原有规则减伤、消耗耐久并同步槽位。
+
+**English**
+- Fixed a null reference in Jaunt 3.3.1 that could crash the client or cause the server to disconnect a player when a mount took damage.
+- Jaunt now skips empty slots and equipment with missing collectible definitions or attributes when checking `isMountArmor`. Valid armor in later slots still reduces damage, loses durability and updates the correct slot.
+
+## 1.0.6 — 2026-12-13
+
+**中文**
+- 修复新版 SLSS 直接调用 `BuildFunctionMetrics` 时“技能效果”面板可能缺少 Seraph Leveling 数据的问题。继续支持旧版 `FunctionMetrics` 接口。
+
+**English**
+- Restored Seraph Leveling data in the Skill effects panel for newer SLSS builds that call `BuildFunctionMetrics` directly. Older builds using `FunctionMetrics` remain supported.
+
+## 1.0.5 — 2026-12-09
+
+**中文**
+- 马、马辕和手推车挂接后共用地形碰撞箱。任一部位遇阻时整车一起停下，保持挂接，障碍移除后可继续行驶。
+- 挂车时检查马后方是否有足够空间。解挂后恢复马原有的碰撞箱。
+
+**English**
+- A hitched horse, shafts and cart now share a collision box. An obstacle anywhere along the assembly stops them together. They stay hitched and can move again once the path clears.
+- Hitching now checks for clearance behind the horse. Unhitching restores the horse’s original collision box.
+
+## 1.0.4 — 2026-12-02
+
+**中文**
+- 新增可制作的马辕。装到 Equus 成年马的马毯位后，可牵引 Cartwright’s Caravan 的宽车或窄车。马辕模型由 KitamuraEri 制作。
+- 支持拖动车把挂车，解挂后马辕留在马上。生存手册新增《马拉手推车》，介绍制作、安装、挂车和解挂步骤。
+
+**English**
+- Added craftable carriage shafts for the blanket slot of adult Equus horses. Horses can pull both wide and slim handcarts from Cartwright’s Caravan. KitamuraEri created the shaft model.
+- Players can drag a cart by its handles to hitch it. The shafts stay on the horse when the cart is unhitched. A new survival handbook guide covers crafting, fitting, hitching and unhitching.
+
+## 1.0.3 — 2026-11-29
+
+**中文**
+- Rustic Cookery 烤盘可在围石篝火或石烤炉的烹饪空间煎肉。
+- 可用副手夹钳操作烤盘，按配方加入配菜和炖液，再把烤盘移入预热石烤炉的烘焙空间完成烹饪。
+
+**English**
+- Rustic Cookery roasting dishes can now sear meat in the cooking slot of a stone firepit or stone bake oven.
+- Use tongs in the off hand to work the dish, add the vegetables and braising liquid called for by the recipe, then finish cooking in the baking slot of a preheated stone oven.
+
+## 1.0.2 — 2026-11-23
+
+**中文**
+- 修复“技能效果”面板在鼠标指针位于面板外时仍响应滚轮的问题。现在只有可见内容区和滚动条响应滚轮。
+- 移除 QP 手刨兼容补丁。
+
+**English**
+- Fixed unintended scrolling in the Skill effects panel. The mouse wheel now scrolls the panel only when the pointer is over its visible content or scrollbar.
+- Removed the QP hand planer compatibility patch.
+
+## 1.0.1 — 2026-11-21
+
+**中文**
+- 修复 Immersive Fibercraft 的细绳配方兼容问题。启动时直接禁用原版细绳配方，省去对全部合成配方的扫描。
+- 同时启用 Long-term Food 时，也会禁用涉及纸莎草纤维和藻类的相关细绳配方，并从手册的制作来源中隐藏这些配方。
+- 移除手册索引、搜索缓存和详情页补丁。该改动在 1.0.0 之后的提交 [`09d7995`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/09d7995a731592415d22552827dbe19cdb1a0ac3) 中完成。
+
+**English**
+- Fixed twine recipe compatibility with Immersive Fibercraft. A targeted patch disables the vanilla twine recipe and avoids scanning every grid recipe at startup.
+- When Long-term Food is also enabled, the affected papyrus fiber and algae recipes for twine are disabled and hidden from the handbook’s crafting sources.
+- Removed patches for handbook indexing, search caching and detail pages in the intervening commit [`09d7995`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/09d7995a731592415d22552827dbe19cdb1a0ac3).
+
+## 1.0.0 — 2026-11-20
+
+**中文**
+- 首个版本。修复 RKN 制作数量、物品消耗和异常耐久问题，兼容 Toolsmith 工具柄配方。
+- 保护 Logging 与 Carry On 搬运的树干库存，提供搬运解锁指令。为石板增加负重和存放限制、铁链牵引及车船装卸功能。
+- 围栏连接变化时保留加固和锁定数据，兼容 Fields of Salt 岩石连接。修复玩家网格、披风、车船光照与投影问题。
+- 新增 Seraph Leveling 与 SLSS 的“技能效果”面板，支持迁移旧 BodyPhys 营养数据。管理员可配置时间、坐标、调试信息和查询指令的显示限制。
+- 改进手册搜索与详情页、创意分类滚动和 Jaunt 骑乘界面。修复 Komet 快捷键、中文字体及与 Primitive Survival 同时启用时的启动问题。
+- 修复 Billposting 张贴与取下、VintageCanvas 绘画与纹理、Envelopes 戒指预览、Candela 火把和 QP 手刨问题。补充披风、From Golden Combs 蜂箱、海草、硫酸铬、派及 Long-term Food 兼容。
+
+**English**
+- Initial release. Fixed RKN crafting counts, item consumption and durability errors. Added support for Toolsmith tool handle recipes.
+- Protected log inventories when using Logging with Carry On and added a command to release stuck logs. Added slab weight and storage limits, chain dragging and loading on carts and boats.
+- Preserved reinforcement and locks when fences reconnect. Added support for Fields of Salt rock connections and fixed player meshes, capes, vehicle lighting and shadows.
+- Added the Skill effects panel for Seraph Leveling with SLSS and migration of legacy BodyPhys nutrition data. Administrators can restrict time, coordinates, debug information and query commands.
+- Improved handbook search and detail pages, creative tab scrolling and the Jaunt riding HUD. Fixed Komet hotkeys, Chinese fonts and startup issues with Primitive Survival.
+- Fixed Billposting placement and removal, VintageCanvas painting and textures, Envelopes ring previews, Candela torches and the QP hand planer. Added compatibility for capes, From Golden Combs hives, seaweed, chromium sulfate, pies and Long-term Food.
+
+<details>
+<summary>版本提交记录 / Version commits (UTC+08:00)</summary>
+
+- 1.0.7 — 2026-12-14 23:08:13 · [版本记录 / Version history](https://github.com/vscn-studio/Seraph-Civilization-Patches/commits/main/modinfo.json)
+- 1.0.6 — 2026-12-13 17:28:54 · [`5df1ad4`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/5df1ad40e4c189eb92889e449c57a75bf47f3d13)
+- 1.0.5 — 2026-12-09 00:31:39 · [`0b93d8b`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/0b93d8b7233a0a21ca19726ec079f76fb47b924f)
+- 1.0.4 — 2026-12-02 19:19:09 · [`e71de2c`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/e71de2c697c438982368f2899a84cd4ff89b8129)
+- 1.0.3 — 2026-11-29 01:09:34 · [`d65f269`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/d65f2699eeff63877f2393596bc4afb2e9deeb97)
+- 1.0.2 — 2026-11-23 17:46:35 · [`5b70acc`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/5b70acc42e4ade3b9dd64a82c9a45ec058725d78)
+- 1.0.1 — 2026-11-21 03:11:50 · [`ca5860e`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/ca5860e5b428ea638f0829ed6904657db76836ce)
+- 1.0.0 — 2026-11-20 17:23:54 · [`a4a6aa3`](https://github.com/vscn-studio/Seraph-Civilization-Patches/commit/a4a6aa38d4358254be9824974100f37f61f0ce32)
+
+</details>

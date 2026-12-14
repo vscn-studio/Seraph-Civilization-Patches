@@ -19,6 +19,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private LoggingProgressCompatibility? loggingProgress;
     private FenceReinforcementCompatibility? fenceReinforcement;
     private InventoryInputDiagnostics? inventoryDiagnostics;
+    private JauntArmorCompatibility? jauntArmor;
     private JauntStaminaHudCompatibility? jauntStaminaHud;
     private BillpostingFontCompatibility? billpostingFont;
     private BillpostingInteractionCompatibility? billpostingInteraction;
@@ -56,6 +57,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         api.RegisterEntityBehaviorClass("VsscpmodHorseHitch", typeof(HorseHitchBehavior));
         ModCommands.Root(api);
         fenceReinforcement = FenceReinforcementCompatibility.TryCreate(api);
+        jauntArmor = JauntArmorCompatibility.TryCreate(api);
         loggingCarryOn = LoggingCarryOnCompatibility.TryCreate(api);
         quarryCarry = QuarryCarryCompatibility.TryCreate(api);
         quarryDrag = QuarryDragCompatibility.TryCreate(api);
@@ -199,6 +201,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         kometFonts = null;
         jauntStaminaHud?.Dispose();
         jauntStaminaHud = null;
+        jauntArmor?.Dispose();
+        jauntArmor = null;
         billpostingFont?.Dispose();
         billpostingFont = null;
         billpostingInteraction?.Dispose();

@@ -34,7 +34,10 @@ switch (suite)
     case "canvas-paint": VintageCanvasPaintChecks.Run(extra, args.ElementAtOrDefault(4)); break;
     case "canvas-texture": VintageCanvasTextureChecks.Run(extra); break;
     case "pie": PieBarrelTextureChecks.Run(game); break;
-    case "jaunt": JauntHudChecks.Run(extra, game); break;
+    case "jaunt":
+        JauntArmorChecks.Run(extra);
+        JauntHudChecks.Run(extra, game);
+        break;
     case "komet": KometHotkeyChecks.Run(root, game, extra); break;
     case "komet-primitive": KometPrimitiveSurvivalChecks.Run(root, game, extra); break;
     case "komet-font": KometFontChecks.Run(root, game, extra); break;
