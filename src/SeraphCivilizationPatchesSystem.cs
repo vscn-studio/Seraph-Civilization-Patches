@@ -30,6 +30,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private QuarryLoadShaders? quarryShaders;
     private QuarryShipCompatibility? quarryShip;
     private ICoreClientAPI? cartClient;
+    private LegacyHorsePlowCleanup? legacyHorsePlowCleanup;
     private ChromiumSulfateCookingCompatibility? chromiumSulfate;
     private RusticCookeryCompatibility? rusticCookery;
     private PieBarrelTextureCompatibility? pieBarrelTexture;
@@ -73,6 +74,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     public override void StartServerSide(ICoreServerAPI api)
     {
         bodyPhysMigration = BodyPhysMigration.TryCreate(api);
+        if (!api.ModLoader.IsModEnabled("horseplow"))
+            legacyHorsePlowCleanup = LegacyHorsePlowCleanup.Install(api);
         loggingCarryOn?.RegisterRecoveryCommand(api);
         serverInformation = new InformationRestrictions(api);
         rknCrafting = RknCraftingCompatibility.TryCreate(api);
@@ -190,6 +193,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         toolsmithCrafting = null;
         quarryShip?.Dispose();
         quarryShip = null;
+        legacyHorsePlowCleanup = null;
         kometHotkeys?.Dispose();
         kometHotkeys = null;
         kometFonts?.Dispose();

@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.10 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.11 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+
+## 1.0.11 — 2026-12-17
+
+**中文**
+- 添加 `/vsscpmod horseplowcleanup` 管理员命令，用于清理已卸载 Horse Plow 后，当前加载区域遗留的犁实体、关联绳索及无效掉落物。
+
+**English**
+- Added the administrator command `/vsscpmod horseplowcleanup` to remove legacy plow entities, linked ropes and invalid dropped items from currently loaded areas after Horse Plow has been removed.
 
 ## 1.0.10 — 2026-12-17
 

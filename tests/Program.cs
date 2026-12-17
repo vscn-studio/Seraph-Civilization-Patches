@@ -15,6 +15,7 @@ AssemblyLoadContext.Default.Resolving += (context, name) => {
 switch (suite)
 {
     case "core":
+        LegacyHorsePlowCleanupChecks.Run();
         CoexistenceChecks.Run(root, game);
         InformationChecks.Run();
         SeaweedPatchChecks.Run(root);
