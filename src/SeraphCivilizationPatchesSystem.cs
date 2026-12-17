@@ -27,8 +27,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private KometHotkeyCompatibility? kometHotkeys;
     private KometFontCompatibility? kometFonts;
     private BodyPhysMigration? bodyPhysMigration;
-    private QuarryCarryCompatibility? quarryCarry;
-    private QuarryDragCompatibility? quarryDrag;
     private QuarryLoadShaders? quarryShaders;
     private QuarryShipCompatibility? quarryShip;
     private ICoreClientAPI? cartClient;
@@ -53,6 +51,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     public override void Start(ICoreAPI api)
     {
         api.RegisterBlockBehaviorClass("VsscpmodQuarryShipCargo", typeof(QuarryShipCargoBehavior));
+        // Keep the old save ID so existing loads can be placed and refunded.
         api.RegisterEntity("VsscpmodQuarryDrag", typeof(EntityQuarryDrag));
         api.RegisterEntityBehaviorClass("VsscpmodHorseCart", typeof(HorseCartBehavior));
         api.RegisterEntityBehaviorClass("VsscpmodHorseHitch", typeof(HorseHitchBehavior));
@@ -61,8 +60,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         jauntArmor = JauntArmorCompatibility.TryCreate(api);
         chiselTools = ChiselToolsCompatibility.TryCreate(api);
         loggingCarryOn = LoggingCarryOnCompatibility.TryCreate(api);
-        quarryCarry = QuarryCarryCompatibility.TryCreate(api);
-        quarryDrag = QuarryDragCompatibility.TryCreate(api);
         quarryShip = QuarryShipCompatibility.TryCreate(api);
         chromiumSulfate = ChromiumSulfateCookingCompatibility.TryCreate(api);
         api.RegisterBlockEntityBehaviorClass("VsscpmodCookingTopDishMesh", typeof(CookingTopDishMesh));
@@ -193,10 +190,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         toolsmithCrafting = null;
         quarryShip?.Dispose();
         quarryShip = null;
-        quarryCarry?.Dispose();
-        quarryCarry = null;
-        quarryDrag?.Dispose();
-        quarryDrag = null;
         kometHotkeys?.Dispose();
         kometHotkeys = null;
         kometFonts?.Dispose();

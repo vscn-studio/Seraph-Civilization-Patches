@@ -160,7 +160,7 @@ static class QuarryChecks
             Check((mixed.Collectible.GetStorageFlags(mixed) & EnumItemStorageFlags.General) != 0, "server backpack threshold controls admission");
             config.SetInt("vsscpmodQuarryCarryBackpack", 32);
             QuarryContainerRecoveryChecks.Run(api, owner, Slab);
-            QuarryDragChecks.Run(root, api, owner, Slab);
+            QuarryRecoveryChecks.Run(root, api, owner, Slab);
             QuarryShipChecks.Run(root, api, world, slab, rock, Slab, value => side = value);
             var transferSource = new DummySlot(Slab(32, 2));
             Check(transferSource.TryPutInto(world, backpack[0], 2) == 1 && backpack[0].StackSize == 1 && transferSource.StackSize == 1,

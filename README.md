@@ -1,6 +1,6 @@
 # Seraph Civilization Patches
 
-Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.8`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
+Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.9`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
 
 [更新日志 / Changelog](CHANGELOG.md)
 
@@ -9,10 +9,10 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | 范围 | 功能 |
 | --- | --- |
 | 制作 | RKN 制作数量、物品消耗和异常耐久修复，Toolsmith 工具柄配方兼容 |
-| 搬运 | Logging 与 Carry On 树干库存保护、搬运解锁，石板负重、背包栏位和容器限制 |
+| 搬运 | Logging 与 Carry On 树干库存保护、搬运解锁。Stone Quarry 石板由 Carry On 搬运并保留方块实体内容，不添加石板专属负重 |
 | 方块 | 围栏连接变化时保留加固与锁定数据，Fields of Salt 岩石连接兼容 |
 | QP Chisel Tools 1.17.9 | 手刨按显示模式工作。手刨和高级缩放仪只统计实际改动，空操作保留耐久和撤销记录。门工具首次设关门时使用目标形状，之后由服务端读取复制内容。联动选择按工具槽分开保存。 |
-| 车船与石板 | 车船连续货位占用、石板装卸、铁链牵引、草地选中修复、光照与投影 |
+| 车船与石板 | 车船连续货位占用、石板装卸和旧存档石板回收 |
 | 坐骑护甲 | Jaunt 处理坐骑受伤时跳过物品数据不完整的装备槽，保留有效护甲的减伤和耐久消耗 |
 | 马拉手推车 | Equus 成年马可通过马辕牵引 Cartwright’s Caravan 的宽车和窄车。挂接后马、马辕和车共用地形碰撞箱，遇阻会一起停住并保持连接。制作、挂接和解挂步骤见游戏内生存手册《马拉手推车》。 |
 | 渲染 | Toolsmith 和玩家网格恢复，Dead 存活玩家可见性兼容，披风渲染恢复及失效纹理图集防护 |
@@ -24,7 +24,7 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | 启动 | Komet 与 Primitive Survival 共存兼容 |
 | 信息限制 | 时间、坐标、调试信息与查询命令限制，Immersive Maps 坐标界面兼容 |
 
-同时安装 Seraph Leveling 与 SLSS 时，按 C 可在人物界面查看“技能效果”。石板可用铁链长按捆绑，双手空手右键开始或停止牵引，Shift＋右键放置并回收材料。
+同时安装 Seraph Leveling 与 SLSS 时，按 C 可在人物界面查看“技能效果”。旧存档的拖运石板可在双手空手时用 Shift＋右键放置并收回材料。放置前请清理遮挡的草丛，并确保下方有完整支撑。
 
 ## 指令
 
@@ -42,7 +42,7 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 
 ## 配置
 
-配置保存在服务端游戏数据目录的 `ModConfig` 中，启动时自动生成。
+配置保存在服务端游戏数据目录的 `ModConfig` 中，启动时自动生成。Carry On 的石板移速与饥饿惩罚使用 Carry On 自身配置。
 
 ### `vsscpmod-privacy.json`
 
@@ -58,19 +58,7 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | `HideImmersiveMapsCoordinateUi` | `true` | 隐藏 Immersive Maps 坐标界面 |
 | `RedactCoordinateNotifications` | `true` | 隐去通知中的坐标 |
 
-### `vsscpmod-quarry-carry.json`
-
-启用 Stone Quarry 兼容时生成，修改后重启服务端生效。数量按石板实际包含的岩石块数计算。
-
-| 字段 | 默认值 | 作用 |
-| --- | --- | --- |
-| `Enabled` | `true` | 石板随身负重限制开关 |
-| `SlowdownStartsAtBlocks` | `32` | 超过此总块数后逐渐减速 |
-| `ImmobileAtBlocks` | `224` | 停止移动阈值，与 `MaximumCarryBlocks` 中较小值生效 |
-| `BackpackSlotAtBlocks` | `32` | 单块石板达到此块数时须放入背包栏位 |
-| `MaximumCarryBlocks` | `64` | 随身总块数达到此值时停止移动 |
-| `MaximumCarriedSlabs` | `1` | 随身石板数量上限，超过后停止移动 |
-| `RestrictedActionsAtBlocks` | `16` | 达到后最多半速，限制冲刺、陆地跳跃、滑翔及登车骑乘 |
+`vsscpmod-quarry-carry.json` 不再生成或读取。旧版本留下的同名文件不会施加石板背包栏、减速、数量或动作限制。
 
 ## 数据文件
 

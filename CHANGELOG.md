@@ -1,6 +1,16 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.8 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.9 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+
+## 1.0.9 — 2026-12-17
+
+**中文**
+- 移除铁链捆绑和拖运石板功能，取消地形碰撞和草地选取时的额外实体搜索。旧存档的拖运石板仍可双手空手按 Shift＋右键放置并收回材料。
+- Stone Quarry 石板保持为地面方块，可用 Carry On 搬运并保留方块实体内容。普通挖掘不能破坏石板。移除 vsscpmod 对石板的背包栏、减速、数量和动作限制，搬运惩罚沿用 Carry On 配置。
+
+**English**
+- Removed slab binding and dragging, including the extra entity searches during terrain collisions and grass selection. Shift + right-click an existing load with both hands empty to place it and recover its materials.
+- Stone Quarry slabs stay as placed blocks and can be picked up with Carry On, preserving their block-entity contents. Normal mining cannot break them. Removed vsscpmod backpack-slot, speed, quantity and action limits for slabs. Carry On's own penalties remain in effect.
 
 ## 1.0.8 — 2026-12-15
 

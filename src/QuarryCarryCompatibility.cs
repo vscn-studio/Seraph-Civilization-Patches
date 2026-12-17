@@ -105,6 +105,13 @@ internal sealed class QuarryCarryCompatibility : IDisposable
         return owner;
     }
 
+    internal static void Error(EntityAgent actor, string key)
+    {
+        if (actor.Api is ICoreClientAPI client) client.TriggerIngameError(actor, key, Lang.Get("vsscpmod:" + key));
+        else if (actor is EntityPlayer { Player: Vintagestory.API.Server.IServerPlayer player })
+            player.SendIngameError(key, Lang.Get("vsscpmod:" + key));
+    }
+
     internal static long CountBlocks(ItemStack? stack)
     {
         if (stack?.Collectible?.Code is not { Domain: "stonequarry" } code

@@ -63,8 +63,11 @@ public sealed class HorseCartBehavior(Entity vehicle) : EntityBehavior(vehicle)
         target.GetBehavior<EntityBehaviorOwnable>()?.IsOwner(player) != false &&
         target.World.Claims.TryAccess(player.Player, target.Pos.AsBlockPos, EnumBlockAccessFlags.Use);
 
+    private static bool EmptyHands(EntityPlayer player) =>
+        player.RightHandItemSlot?.Empty != false && player.LeftHandItemSlot?.Empty != false;
+
     internal static bool Gesture(EntityPlayer p, ItemSlot slot) => p.MountedOn == null && p.Controls.CtrlKey &&
-        slot.Empty && QuarryDragCompatibility.EmptyHands(p);
+        slot.Empty && EmptyHands(p);
 
     internal static bool BeforeCartRepulse(EntityBehaviorEllipsoidalRepulseAgents __instance, Entity e, ref bool __result)
     {
@@ -186,7 +189,7 @@ public sealed class HorseCartBehavior(Entity vehicle) : EntityBehavior(vehicle)
         if (entity.World.Side != EnumAppSide.Server) return;
         if (handler is { } p)
         {
-            if (!p.Controls.CtrlKey || !p.Controls.RightMouseDown || !p.Alive || p.MountedOn != null || !QuarryDragCompatibility.EmptyHands(p) ||
+            if (!p.Controls.CtrlKey || !p.Controls.RightMouseDown || !p.Alive || p.MountedOn != null || !EmptyHands(p) ||
                 p.Player is not IServerPlayer { ConnectionState: EnumClientState.Playing } ||
                 p.Pos.Dimension != entity.Pos.Dimension || p.Pos.SquareDistanceTo(entity.Pos) > 36 ||
                 entity.GetInterface<IMountable>()?.Controller != null) EndDrag();
