@@ -40,7 +40,7 @@ public sealed class EntityQuarryDrag : Entity
     {
         if (QuarryShipCargoBehavior.IsSlab(slab))
         {
-            var cells = Cells(slab!.Block, new BlockPos(0));
+            var cells = QuarrySlabPlacement.Cells(slab!.Block, new BlockPos(0));
             Width = cells.Max(p => p.X) - cells.Min(p => p.X) + 1;
             Depth = cells.Max(p => p.Z) - cells.Min(p => p.Z) + 1;
             Height = cells.Max(p => p.Y) - cells.Min(p => p.Y) + 1;
@@ -72,15 +72,6 @@ public sealed class EntityQuarryDrag : Entity
         Place(player);
     }
 
-    private static List<BlockPos> Cells(Block block, BlockPos controller)
-    {
-        var cells = new List<BlockPos>();
-        if (block.GetBehavior<BlockBehaviorMultiblock>() is { } multi)
-            multi.IterateOverEach(controller, pos => { cells.Add(pos.Copy()); return true; });
-        else cells.Add(controller.Copy());
-        return cells;
-    }
-
     private bool Access(IPlayer player, IEnumerable<BlockPos> cells) =>
         cells.All(cell => World.BlockAccessor.GetChunkAtBlockPos(cell) != null
             && World.Claims.TryAccess(player, cell, EnumBlockAccessFlags.BuildOrBreak));
@@ -103,14 +94,13 @@ public sealed class EntityQuarryDrag : Entity
         Block block = slab!.Block;
         var pos = new BlockPos((int)Math.Round(Pos.X - Width / 2) + controllerOffset.X,
             (int)Math.Round(Pos.Y) + controllerOffset.Y, (int)Math.Round(Pos.Z - Depth / 2) + controllerOffset.Z, Pos.Dimension);
-        var cells = Cells(block, pos);
+        var cells = QuarrySlabPlacement.Cells(block, pos);
         if (!Access(player.Player, cells)
             || cells.Any(p => !World.BlockAccessor.GetBlock(p).IsReplacableBy(block)))
         { QuarryCarryCompatibility.Error(player, "quarry-drag-no-space"); return; }
         // Each bottom cell needs support; don't restore a floating multiblock.
         if (cells.Where(p => p.Y == cells.Min(c => c.Y)).Any(p =>
-            World.BlockAccessor.GetBlock(p.DownCopy()).GetCollisionBoxes(World.BlockAccessor, p.DownCopy())
-                ?.Any(box => box.Y2 >= .999f && box.X1 <= .5f && box.X2 >= .5f && box.Z1 <= .5f && box.Z2 >= .5f) != true))
+            !QuarrySlabPlacement.HasSupport(World.BlockAccessor, p.DownCopy())))
         { QuarryCarryCompatibility.Error(player, "quarry-drag-ground"); return; }
         // CanPlaceBlock's native entity collision check would hit this load itself.
         // Check every *other* entity before calling DoPlaceBlock directly.

@@ -1,6 +1,16 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.9 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.10 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+
+## 1.0.10 — 2026-12-17
+
+**中文**
+- 修复 Carry On 搬运 Stone Quarry 石板时被普通挖掘保护拦截的问题，并补充完整的中英文错误语言键。
+- Stone Quarry 完成采石后直接在有支撑的空位放置石板。空间、权限或实体占用不满足时保留原岩，不生成石板掉落物。
+
+**English**
+- Fixed Stone Quarry slabs being blocked by the normal mining guard when Carry On tried to pick them up, and added complete Chinese and English error translations.
+- Completed quarry cuts now place the slab directly in a supported open position. The original rock remains intact when space, permissions or entity clearance are unavailable, with no slab item drop.
 
 ## 1.0.9 — 2026-12-17
 
