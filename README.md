@@ -1,6 +1,6 @@
 # Seraph Civilization Patches
 
-Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.14`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
+Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.15`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
 
 [更新日志 / Changelog](CHANGELOG.md)
 
@@ -12,6 +12,7 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | 搬运 | Logging 与 Carry On 树干库存保护、搬运解锁。Stone Quarry 石板由 Carry On 搬运并保留方块实体内容，不添加石板专属负重 |
 | 方块 | 围栏连接变化时保留加固与锁定数据，Fields of Salt 岩石连接兼容 |
 | Scaffolding 1.4.1 | 修复客户端清理模型缓存后，木制或竹制脚手架整体隐形、顶板或底座缺失的问题。可继续使用内存优化模式。 |
+| FoodShelves 3.x | 修复首次同步或恢复柜门、抽屉、冰和水的动画时柜体不可见的问题。启用 Offline No Spoil 后由它负责修复，本模组跳过两处渲染补丁。 |
 | QP Chisel Tools 1.17.9 | 手刨按显示模式工作。手刨和高级缩放仪只统计实际改动，空操作保留耐久和撤销记录。门工具首次设关门时使用目标形状，之后由服务端读取复制内容。联动选择按工具槽分开保存。 |
 | 车船与石板 | 车船连续货位占用、石板装卸和旧存档石板回收 |
 | 坐骑护甲 | Jaunt 处理坐骑受伤时跳过物品数据不完整的装备槽，保留有效护甲的减伤和耐久消耗 |
@@ -76,5 +77,7 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 ## 版权
 
 马辕模型作者为 KitamuraEri。
+
+FoodShelves 柜体渲染修复及测试移植自 VSCN-Studio 的 Offline No Spoil 1.6.1-pre.5，采用 MIT 许可证。
 
 Copyright (c) 2026 HansJack。采用 MIT 许可证，完整条款见 LICENSE。

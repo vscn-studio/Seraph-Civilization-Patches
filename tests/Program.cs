@@ -15,6 +15,7 @@ AssemblyLoadContext.Default.Resolving += (context, name) => {
 switch (suite)
 {
     case "core":
+        FoodShelvesMeshChecks.Run();
         LegacyHorsePlowCleanupChecks.Run();
         CoexistenceChecks.Run(root, game);
         InformationChecks.Run();
@@ -26,6 +27,7 @@ switch (suite)
     case "chiseltools": ChiselToolsChecks.Run(extra); break;
     case "horse-cart": HorseCartChecks.Run(root, extra); break;
     case "scaffolding": ScaffoldingChecks.Run(game, extra); break;
+    case "foodshelves": FoodShelvesMeshChecks.RunInstalled(extra, args.ElementAtOrDefault(4)); break;
     case "candela": CandelaChecks.Run(game); break;
     case "coexistence": CoexistenceChecks.Run(root, game); break;
     case "rkn": RknChecks.Run(root, extra); break;

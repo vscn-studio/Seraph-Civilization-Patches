@@ -1,6 +1,16 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.14 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.15 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.15 — 2026-12-18
+
+**中文**
+- 移植 Offline No Spoil 的 FoodShelves 3.x 柜体渲染修复，解决首次同步后缓存空网格、恢复柜门或抽屉以及冰或水的动画时柜体不可见的问题。
+- 启用 Offline No Spoil 时，客户端将两处修复交给它处理，避免重复安装补丁。
+
+**English**
+- Ported the FoodShelves 3.x cabinet rendering fixes from Offline No Spoil. Cabinets now recover from empty mesh caches after initial sync and remain visible when door, drawer, ice or water animations resume.
+- When Offline No Spoil is enabled, the client leaves both fixes to that mod to avoid duplicate patches.
 
 ## 1.0.14 — 2026-12-18
 
