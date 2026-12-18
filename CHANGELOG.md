@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.13 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.14 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.14 — 2026-12-18
+
+**中文**
+- 修复 Scaffolding 1.4.1 在内存优化模式下整块或部分透明的问题。客户端在首次加载和重载模型时保留脚手架框架、顶板和底座，沿用原有木制和竹制材质。
+
+**English**
+- Fixed Scaffolding 1.4.1 blocks becoming fully or partly invisible in Optimize RAM mode. The client keeps the frame, deck and base models available after loading or reloading shapes, preserving the original wood and bamboo textures.
 
 ## 1.0.13 — 2026-12-18
 

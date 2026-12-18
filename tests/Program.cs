@@ -25,6 +25,7 @@ switch (suite)
     case "quarry": QuarryCarryOnChecks.Run(root); QuarryChecks.Run(root); break;
     case "chiseltools": ChiselToolsChecks.Run(extra); break;
     case "horse-cart": HorseCartChecks.Run(root, extra); break;
+    case "scaffolding": ScaffoldingChecks.Run(game, extra); break;
     case "candela": CandelaChecks.Run(game); break;
     case "coexistence": CoexistenceChecks.Run(root, game); break;
     case "rkn": RknChecks.Run(root, extra); break;
