@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.11 的版本更新。日期为对应版本在主分支的提交日期，采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.12 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.12 — 2026-12-18
+
+**中文**
+- 修复 `/vsscpmod horseplowcleanup` 在犁实体已经消失时漏掉拉伸犁绳的问题。命令现在会检查已加载的绳索和布料，按挂点和物理参数识别 Horse Plow 1.1.2 遗留的主绳和副绳，并报告检查数量。
+
+**English**
+- Fixed `/vsscpmod horseplowcleanup` missing stretched draft ropes after the plow entity disappeared. The command now recognizes Horse Plow 1.1.2 primary and secondary ropes by their anchors and physics settings and reports how many loaded rope and cloth objects it checked.
 
 ## 1.0.11 — 2026-12-17
 

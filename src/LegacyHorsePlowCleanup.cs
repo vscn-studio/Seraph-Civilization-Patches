@@ -1,7 +1,6 @@
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
-using Vintagestory.API.Datastructures;
 using Vintagestory.API.Server;
 using Vintagestory.GameContent;
 
@@ -37,44 +36,38 @@ internal sealed class LegacyHorsePlowCleanup
             return TextCommandResult.Error(Lang.GetL(args.LanguageCode, "vsscpmod:horseplow-cleanup-mod-enabled"));
 
         ClothManager? cloths = api.ModLoader.GetModSystem<ClothManager>();
+        if (cloths == null || HarmonyLib.AccessTools.Field(typeof(ClothManager), "clothSystems")?.GetValue(cloths)
+            is not IDictionary<int, ClothSystem> systems)
+            return TextCommandResult.Error(Lang.GetL(args.LanguageCode, "vsscpmod:horseplow-cleanup-unavailable"));
+
         var world = api.World;
         var entities = world.LoadedEntities.Values.ToArray();
         var plows = entities.Where(IsLegacyPlow).ToArray();
         var plowIds = plows.Select(e => e.EntityId).ToHashSet();
-        var clothIds = new HashSet<int>();
+        var storedIds = new HashSet<int>();
         foreach (Entity plow in plows)
             foreach (string key in RopeIds)
             {
                 int id = plow.WatchedAttributes.GetInt(key);
-                if (id != 0) clothIds.Add(id);
+                if (id != 0) storedIds.Add(id);
             }
 
-        // Some saves kept a cloth reference even after its Horse Plow entity
-        // was removed. Match only ropes whose endpoint still identifies one
-        // of the Horse Plow entities found in this loaded area.
+        bool IsPlowEndpoint(ClothPoint point) =>
+            (point.PinnedToEntity is { } entity && IsLegacyPlow(entity))
+            || (point.pinnedToEntityId != 0 && plowIds.Contains(point.pinnedToEntityId));
+
+        // UnregisterCloth mutates this dictionary and broadcasts the removal to clients.
+        var loadedCloths = systems.Values.ToArray();
         int removedRopes = 0;
-        if (cloths != null)
+        foreach (ClothSystem rope in loadedCloths)
         {
-            var systems = HarmonyLib.AccessTools.Field(typeof(ClothManager), "clothSystems")?.GetValue(cloths)
-                as System.Collections.IDictionary;
-            if (systems != null)
-                foreach (System.Collections.DictionaryEntry entry in systems)
-                    if (entry.Value is ClothSystem rope
-                        && rope.Ends.Any(point => point.PinnedToEntity?.EntityId is long id && plowIds.Contains(id)))
-                        clothIds.Add(rope.ClothId);
+            if (!IsPlowEndpoint(rope.FirstPoint) && !IsPlowEndpoint(rope.LastPoint)
+                && !IsDraftRope(rope, storedIds.Contains(rope.ClothId))) continue;
 
-            foreach (int id in clothIds)
-            {
-                ClothSystem? rope = cloths.GetClothSystem(id);
-                if (rope == null) continue;
-                rope.WalkPoints(point =>
-                {
-                    if (point.PinnedToEntity?.EntityId is long endpoint && plowIds.Contains(endpoint))
-                        point.UnPin();
-                });
-                cloths.UnregisterCloth(id);
-                removedRopes++;
-            }
+            rope.FirstPoint.UnPin();
+            rope.LastPoint.UnPin();
+            cloths.UnregisterCloth(rope.ClothId);
+            removedRopes++;
         }
 
         int removedPlows = 0;
@@ -87,18 +80,39 @@ internal sealed class LegacyHorsePlowCleanup
         // Remove unusable dropped plow items left by the removed item class.
         int removedItems = 0;
         foreach (EntityItem item in entities.OfType<EntityItem>())
-            if (item.Itemstack?.Collectible.Code is { Domain: "horseplow", Path: "creature-horseplow" })
+            if (item.Itemstack?.Collectible?.Code is { Domain: "horseplow", Path: "creature-horseplow" })
             {
                 world.DespawnEntity(item, new EntityDespawnData { Reason = EnumDespawnReason.Removed });
                 removedItems++;
             }
 
-        api.Logger.Audit("[vsscpmod] Removed {0} legacy Horse Plow entities, {1} draft ropes and {2} unusable dropped plows for {3}.",
-            removedPlows, removedRopes, removedItems, args.Caller.Player?.PlayerName ?? "unknown");
+        api.Logger.Audit("[vsscpmod] Scanned {3} cloth systems. Removed {0} legacy Horse Plow entities, {1} draft ropes and {2} unusable dropped plows for {4}.",
+            removedPlows, removedRopes, removedItems, loadedCloths.Length, args.Caller.Player?.PlayerName ?? "unknown");
         return TextCommandResult.Success(Lang.GetL(args.LanguageCode, "vsscpmod:horseplow-cleanup-result",
-            removedPlows, removedRopes, removedItems));
+            removedPlows, removedRopes, removedItems, loadedCloths.Length));
     }
 
     private static bool IsLegacyPlow(Entity entity)
         => entity.Code is { Domain: "horseplow", Path: "horseplow" };
+
+    private static bool IsDraftRope(ClothSystem rope, bool storedOnPlow)
+    {
+        // Cloth IDs can be reused. A normal lead or fence tie must survive a stale ID.
+        if (rope.CanPull || rope.CanRip || rope.FirstPoint.PinnedToBlockPos != null
+            || rope.LastPoint.PinnedToBlockPos != null) return false;
+        if (storedOnPlow) return true;
+
+        // Horse Plow 1.1.2 saves visual ropes horse-first. The offsets and flags
+        // survive region reloads and UnPin even when neither entity can be resolved.
+        if (!rope.FirstPoint.NoAttachTransform || rope.LastPoint.NoAttachTransform
+            || rope.LastPoint.pinnedToOffset is not { } offset) return false;
+
+        // The four plow anchors (±0.41 or ±1.34, 0.70, 1.46) rotate with yaw.
+        // Compare their horizontal radii, independent of the stretched world positions.
+        const float tolerance = 0.001f;
+        float radiusSquared = offset.X * offset.X + offset.Z * offset.Z;
+        return MathF.Abs(offset.Y - 0.70f) < tolerance
+            && (MathF.Abs(radiusSquared - (0.41f * 0.41f + 1.46f * 1.46f)) < tolerance
+                || MathF.Abs(radiusSquared - (1.34f * 1.34f + 1.46f * 1.46f)) < tolerance);
+    }
 }
