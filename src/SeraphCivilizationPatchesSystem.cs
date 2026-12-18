@@ -193,6 +193,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         toolsmithCrafting = null;
         quarryShip?.Dispose();
         quarryShip = null;
+        legacyHorsePlowCleanup?.Dispose();
         legacyHorsePlowCleanup = null;
         kometHotkeys?.Dispose();
         kometHotkeys = null;

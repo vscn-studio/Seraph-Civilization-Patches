@@ -1,6 +1,16 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.12 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.13 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.13 — 2026-12-18
+
+**中文**
+- 修复已清理的犁绳可能随地图区域重新加载而恢复的问题。`/vsscpmod horseplowcleanup` 现在同时清理运行中的犁绳和区域存档记录，并分别显示数量。
+- 升级后请在受影响的世界重新执行一次命令并正常保存。此后该世界加载其他区域时会自动清理残留犁绳，重新启用 Horse Plow 时暂停清理。
+
+**English**
+- Fixed removed draft ropes reappearing when map regions reload. `/vsscpmod horseplowcleanup` now removes live ropes and saved region records and reports each count separately.
+- Run the command once per affected world after updating and save normally. The world will then remove leftover draft ropes as other regions load. Cleanup pauses while Horse Plow is enabled.
 
 ## 1.0.12 — 2026-12-18
 

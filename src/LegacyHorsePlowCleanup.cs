@@ -1,15 +1,20 @@
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
+using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using Vintagestory.API.Util;
 using Vintagestory.GameContent;
 
 namespace SeraphCivilizationPatches;
 
 /// <summary>Removes saved Horse Plow entities and the visual cloth ropes they own
 /// after Horse Plow has been removed from a world.</summary>
-internal sealed class LegacyHorsePlowCleanup
+internal sealed class LegacyHorsePlowCleanup : IDisposable
 {
+    private const string ClothKey = "clothSystems";
+    private const string CleanupKey = "vsscpmod:cleanupHorsePlowRopes";
+
     private static readonly string[] RopeIds =
     [
         "horsePlowLeftRopeClothId",
@@ -23,12 +28,15 @@ internal sealed class LegacyHorsePlowCleanup
     {
         this.api = api;
         ModCommands.Root(api).BeginSubCommand("horseplowcleanup")
-            .WithDescription("Remove Horse Plow entities and their leftover draft ropes from loaded areas")
+            .WithDescription("Remove legacy plows and clean up draft ropes now and as more regions load")
             .RequiresPrivilege(Privilege.controlserver)
             .HandleWith(CleanLoadedArea).EndSubCommand();
+        api.Event.MapRegionLoaded += OnRegionLoaded;
     }
 
     internal static LegacyHorsePlowCleanup Install(ICoreServerAPI api) => new(api);
+
+    public void Dispose() => api.Event.MapRegionLoaded -= OnRegionLoaded;
 
     private TextCommandResult CleanLoadedArea(TextCommandCallingArgs args)
     {
@@ -36,7 +44,7 @@ internal sealed class LegacyHorsePlowCleanup
             return TextCommandResult.Error(Lang.GetL(args.LanguageCode, "vsscpmod:horseplow-cleanup-mod-enabled"));
 
         ClothManager? cloths = api.ModLoader.GetModSystem<ClothManager>();
-        if (cloths == null || HarmonyLib.AccessTools.Field(typeof(ClothManager), "clothSystems")?.GetValue(cloths)
+        if (cloths == null || HarmonyLib.AccessTools.Field(typeof(ClothManager), ClothKey)?.GetValue(cloths)
             is not IDictionary<int, ClothSystem> systems)
             return TextCommandResult.Error(Lang.GetL(args.LanguageCode, "vsscpmod:horseplow-cleanup-unavailable"));
 
@@ -56,17 +64,27 @@ internal sealed class LegacyHorsePlowCleanup
             (point.PinnedToEntity is { } entity && IsLegacyPlow(entity))
             || (point.pinnedToEntityId != 0 && plowIds.Contains(point.pinnedToEntityId));
 
+        bool Matches(ClothSystem rope) => IsPlowEndpoint(rope.FirstPoint) || IsPlowEndpoint(rope.LastPoint)
+            || IsDraftRope(rope, storedIds.Contains(rope.ClothId));
+
+        // ClothManager keeps a separate serialized snapshot until region unload.
+        // A moving horse can leave copies in more than one region.
+        api.WorldManager.SaveGame.StoreData(CleanupKey, new byte[] { 1 });
+        int savedCopies = 0, failedRegions = 0;
+        foreach (var region in api.WorldManager.AllLoadedMapRegions.Values)
+        {
+            var removed = CleanRegion(region, Matches);
+            if (removed == null) failedRegions++;
+            else savedCopies += removed.Count;
+        }
+
         // UnregisterCloth mutates this dictionary and broadcasts the removal to clients.
         var loadedCloths = systems.Values.ToArray();
         int removedRopes = 0;
         foreach (ClothSystem rope in loadedCloths)
         {
-            if (!IsPlowEndpoint(rope.FirstPoint) && !IsPlowEndpoint(rope.LastPoint)
-                && !IsDraftRope(rope, storedIds.Contains(rope.ClothId))) continue;
-
-            rope.FirstPoint.UnPin();
-            rope.LastPoint.UnPin();
-            cloths.UnregisterCloth(rope.ClothId);
+            if (!Matches(rope)) continue;
+            Unregister(cloths, rope);
             removedRopes++;
         }
 
@@ -86,10 +104,60 @@ internal sealed class LegacyHorsePlowCleanup
                 removedItems++;
             }
 
-        api.Logger.Audit("[vsscpmod] Scanned {3} cloth systems. Removed {0} legacy Horse Plow entities, {1} draft ropes and {2} unusable dropped plows for {4}.",
-            removedPlows, removedRopes, removedItems, loadedCloths.Length, args.Caller.Player?.PlayerName ?? "unknown");
-        return TextCommandResult.Success(Lang.GetL(args.LanguageCode, "vsscpmod:horseplow-cleanup-result",
-            removedPlows, removedRopes, removedItems, loadedCloths.Length));
+        api.Logger.Audit("[vsscpmod] Scanned {3} cloth systems. Removed {0} legacy Horse Plow entities, {1} draft ropes, {2} dropped plows and {4} saved rope records for {5}. Skipped {6} unreadable regions.",
+            removedPlows, removedRopes, removedItems, loadedCloths.Length, savedCopies, args.Caller.Player?.PlayerName ?? "unknown", failedRegions);
+        string summary = Lang.GetL(args.LanguageCode, "vsscpmod:horseplow-cleanup-result",
+            removedPlows, removedRopes, removedItems, loadedCloths.Length, savedCopies);
+        return failedRegions == 0 ? TextCommandResult.Success(summary)
+            : TextCommandResult.Error(summary + " " + Lang.GetL(args.LanguageCode, "vsscpmod:horseplow-cleanup-skipped", failedRegions));
+    }
+
+    private void OnRegionLoaded(Vec2i coord, IMapRegion region)
+    {
+        if (api.WorldManager.SaveGame.GetData(CleanupKey) is not [1] || api.ModLoader.IsModEnabled("horseplow")) return;
+
+        // ClothManager runs first (order 0.4). Recheck the live rope in case its ID
+        // has been reused. Never persist an ID blacklist across world restarts.
+        var removed = CleanRegion(region, rope => IsDraftRope(rope, false));
+        if (removed is not { Count: > 0 }) return;
+        var cloths = api.ModLoader.GetModSystem<ClothManager>();
+        foreach (int id in removed)
+            if (cloths?.GetClothSystem(id) is { } rope && IsDraftRope(rope, false))
+                Unregister(cloths, rope);
+        api.Logger.Audit("[vsscpmod] Removed {0} saved Horse Plow rope records while loading region {1}.", removed.Count, coord);
+    }
+
+    private IReadOnlyList<int>? CleanRegion(IMapRegion region, Predicate<ClothSystem> matches)
+    {
+        if (region.GetModdata(ClothKey) is not { Length: > 0 } data) return [];
+        try
+        {
+            var saved = SerializerUtil.Deserialize<List<ClothSystem>>(data);
+            var removed = new List<int>();
+            saved.RemoveAll(rope => {
+                if (!matches(rope)) return false;
+                removed.Add(rope.ClothId);
+                return true;
+            });
+            if (removed.Count == 0) return [];
+
+            // Both map region APIs mark the region dirty for the next world save.
+            if (saved.Count == 0) region.RemoveModdata(ClothKey);
+            else region.SetModdata(ClothKey, SerializerUtil.Serialize(saved));
+            return removed;
+        }
+        catch (Exception ex)
+        {
+            api.Logger.Warning("[vsscpmod] Could not filter saved cloth data. Skipping region. {0}", ex.Message);
+            return null;
+        }
+    }
+
+    private static void Unregister(ClothManager cloths, ClothSystem rope)
+    {
+        rope.FirstPoint.UnPin();
+        rope.LastPoint.UnPin();
+        cloths.UnregisterCloth(rope.ClothId);
     }
 
     private static bool IsLegacyPlow(Entity entity)

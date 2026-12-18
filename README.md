@@ -1,6 +1,6 @@
 # Seraph Civilization Patches
 
-Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.12`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
+Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.13`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
 
 [更新日志 / Changelog](CHANGELOG.md)
 
@@ -37,9 +37,11 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | `/vsscpmod info reload` | 管理员玩家，`controlserver` | 重载信息限制配置并同步在线玩家 |
 | `/vsscpmod fixstack` | 玩家，启用 RKN 兼容 | 清除主手物品的 RKN 异常耐久属性 |
 | `/vsscpmod trunkrelease` | 玩家，启用 Logging 搬运兼容 | 将手中搬运的树干放到身旁并解除双手锁定 |
-| `/vsscpmod horseplowcleanup` | 管理员，`controlserver`，已禁用 Horse Plow | 清理已加载区域内的旧犁、废弃犁掉落物和残留犁绳。犁实体消失后仍可识别 Horse Plow 1.1.2 的主绳和副绳。请在问题区域加载后执行。 |
+| `/vsscpmod horseplowcleanup` | 管理员，`controlserver`，已禁用 Horse Plow | 清理已加载区域的旧犁、掉落物、犁绳及其区域存档记录，并为此世界启用后续区域加载时的犁绳清理。 |
 | `.vsscpmod inventory start` | 客户端，已进入世界 | 开启 30 秒库存鼠标交互诊断 |
 | `.vsscpmod inventory stop` | 客户端 | 停止库存诊断，日志标记为 `[vsscpmodinvdiag]` |
+
+从 1.0.12 或更早版本升级后，请在受影响的世界重新执行一次 `/vsscpmod horseplowcleanup` 并正常保存世界。命令分别统计当前犁绳和区域存档中的记录，同一条绳可能同时计入两项。重启后继续检查新加载区域中的 Horse Plow 1.1.2 主绳和副绳。重新启用 Horse Plow 时暂停清理。
 
 ## 配置
 
