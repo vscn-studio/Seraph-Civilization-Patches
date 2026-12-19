@@ -25,6 +25,8 @@
   "trunk-release-none": "你双手中没有正在搬运的 Logging 树干。",
   "trunk-release-ok": "已将树干放到身旁并解除双手锁定，现有库存数据已保留。",
   "trunk-release-empty": "已解除双手锁定并保留树干实体。此树干的原木数据已经缺失，无法自动还原数量。",
+  "chisel-refresh-player": "请由游戏内的管理员玩家执行刷新。",
+  "chisel-refresh-result": "已请求刷新半径 {0} 格内的 {1} 个雕刻方块，其中已校正 {2} 个方块的覆雪状态。跳过了 {3} 个缺少材质或形状数据的方块。",
   "horseplow-cleanup-mod-enabled": "请先禁用 Horse Plow 模组，再运行此清理命令。",
   "horseplow-cleanup-unavailable": "无法读取绳索和布料数据，未执行清理。",
   "horseplow-cleanup-result": "已检查 {3} 个绳索或布料对象。已清理 {0} 个旧犁实体、{1} 条犁绳、{2} 个废弃犁掉落物和 {4} 条区域存档记录。此世界后续加载区域时会自动清理残留犁绳。",

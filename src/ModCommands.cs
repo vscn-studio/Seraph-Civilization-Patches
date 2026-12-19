@@ -9,6 +9,6 @@ internal static class ModCommands
         .WithDescription("Seraph Civilization Patches commands")
         .RequiresPrivilege(Privilege.chat)
         .HandleWith(_ => TextCommandResult.Success(api.Side == EnumAppSide.Server
-            ? "/vsscpmod info status|on|off|reload; /vsscpmod fixstack; /vsscpmod trunkrelease; /vsscpmod horseplowcleanup"
+            ? "/vsscpmod info status|on|off|reload; /vsscpmod fixstack; /vsscpmod trunkrelease; /vsscpmod horseplowcleanup; /vsscpmod chiselrefresh"
             : ".vsscpmod inventory start|stop"));
 }

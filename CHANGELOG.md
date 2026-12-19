@@ -6,9 +6,13 @@
 
 **中文**
 - 移植 Vintage Story 1.23.0-pre.4 的修复。服务端加载区块并切换方块变体时同步更新方块实体的引用，防止雕刻方块在融雪后偶尔隐形。游戏已有此修复时自动跳过。
+- 服务端加载区块时，自动校正原版雕刻方块和微方块遗留的覆雪状态错配，保留材质和形状。
+- 管理员玩家可执行 `/vsscpmod chiselrefresh`，重发当前维度半径 16 格内已加载的雕刻数据。缺少材质或形状的方块会跳过。
 
 **English**
 - Backported the Vintage Story 1.23.0-pre.4 fix for chiseled blocks occasionally becoming invisible after snow melts. The server keeps block entity references in sync when exchanging block variants during chunk loading. The patch skips games that already include the fix.
+- The server now corrects stale snow cover on vanilla chiseled blocks and microblocks as chunks load, preserving materials and shapes.
+- Administrators in game can run `/vsscpmod chiselrefresh` to resend loaded chiseled blocks and microblocks within 16 blocks in their current dimension. Blocks missing materials or shapes are skipped.
 
 ## 1.0.15 — 2026-12-18
 

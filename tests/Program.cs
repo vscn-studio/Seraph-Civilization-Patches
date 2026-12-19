@@ -16,6 +16,7 @@ switch (suite)
 {
     case "core":
         ChunkLoadBlockExchangeChecks.Run();
+        ChiselRecoveryChecks.Run();
         FoodShelvesMeshChecks.Run();
         LegacyHorsePlowCleanupChecks.Run();
         CoexistenceChecks.Run(root, game);
@@ -24,7 +25,7 @@ switch (suite)
         FenceReinforcementChecks.Run(game);
         InventoryDiagnosticsChecks.Run();
         break;
-    case "chunk-load": ChunkLoadBlockExchangeChecks.Run(); break;
+    case "chunk-load": ChunkLoadBlockExchangeChecks.Run(); ChiselRecoveryChecks.Run(); break;
     case "quarry": QuarryCarryOnChecks.Run(root); QuarryChecks.Run(root); break;
     case "chiseltools": ChiselToolsChecks.Run(extra); break;
     case "horse-cart": HorseCartChecks.Run(root, extra); break;
