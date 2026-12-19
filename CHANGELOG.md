@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.15 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.16 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.16 — 2026-12-20
+
+**中文**
+- 移植 Vintage Story 1.23.0-pre.4 的修复。服务端加载区块并切换方块变体时同步更新方块实体的引用，防止雕刻方块在融雪后偶尔隐形。游戏已有此修复时自动跳过。
+
+**English**
+- Backported the Vintage Story 1.23.0-pre.4 fix for chiseled blocks occasionally becoming invisible after snow melts. The server keeps block entity references in sync when exchanging block variants during chunk loading. The patch skips games that already include the fix.
 
 ## 1.0.15 — 2026-12-18
 
