@@ -17,6 +17,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private InformationRestrictions? clientInformation;
     private LoggingCarryOnCompatibility? loggingCarryOn;
     private LoggingProgressCompatibility? loggingProgress;
+    private FlowerbedBloomCompatibility? flowerbedBloom;
     private FenceReinforcementCompatibility? fenceReinforcement;
     private InventoryInputDiagnostics? inventoryDiagnostics;
     private JauntArmorCompatibility? jauntArmor;
@@ -73,6 +74,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
 
     public override void StartServerSide(ICoreServerAPI api)
     {
+        flowerbedBloom = FlowerbedBloomCompatibility.TryCreate(api);
         bodyPhysMigration = BodyPhysMigration.TryCreate(api);
         if (!api.ModLoader.IsModEnabled("horseplow"))
             legacyHorsePlowCleanup = LegacyHorsePlowCleanup.Install(api);
@@ -215,6 +217,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         loggingCarryOn = null;
         loggingProgress?.Dispose();
         loggingProgress = null;
+        flowerbedBloom?.Dispose();
+        flowerbedBloom = null;
         fenceReinforcement?.Dispose();
         fenceReinforcement = null;
         clientInformation?.Dispose();

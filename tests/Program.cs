@@ -31,6 +31,7 @@ switch (suite)
     case "horse-cart": HorseCartChecks.Run(root, extra); break;
     case "scaffolding": ScaffoldingChecks.Run(game, extra); break;
     case "foodshelves": FoodShelvesMeshChecks.RunInstalled(extra, args.ElementAtOrDefault(4)); break;
+    case "flowerbeds": FlowerbedBloomChecks.Run(extra); break;
     case "candela": CandelaChecks.Run(game); break;
     case "coexistence": CoexistenceChecks.Run(root, game); break;
     case "rkn": RknChecks.Run(root, extra); break;

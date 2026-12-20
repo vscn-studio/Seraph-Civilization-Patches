@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.16 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.17 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.17 — 2026-12-20
+
+**中文**
+- 新增 Flowerbeds 与 Seasonal Flowers 的蜜源兼容。服务端开启 `OnlyBloomsAsBeeFood` 后，蜂箱会根据花坛位置和各花种的花期，只将正在开花的季节性植物计入蜜源。其他蜜源不受影响，关闭该设置时沿用 Flowerbeds 的原始计数。
+
+**English**
+- Added compatibility between Flowerbeds and Seasonal Flowers. When the server enables `OnlyBloomsAsBeeFood`, beehives count seasonal plants in flowerbeds only when their species is in bloom at the bed’s location. Other bee food is unaffected. With the setting off, Flowerbeds keeps its original count.
 
 ## 1.0.16 — 2026-12-20
 
