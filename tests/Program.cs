@@ -58,6 +58,8 @@ switch (suite)
     case "startup-recipes": StartupRecipeChecks.Run(root, extra); break;
     case "chromium": ChromiumSulfateChecks.Run(game, extra, args.ElementAtOrDefault(4)); break;
     case "rustic-cookery": RusticCookeryChecks.Run(extra); break;
+    case "catch-livestock": CatchLivestockChecks.Run(extra); break;
+    case "drying-rack": DryingRackChecks.Run(extra); break;
     case "longtermfood-meals": LongTermFoodMealChecks.Run(game, extra); break;
     case "fromgoldencombs": FromGoldenCombsChecks.Run(extra); break;
     default: throw new ArgumentException("Unknown test suite: " + suite);

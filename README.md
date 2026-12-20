@@ -1,6 +1,6 @@
 # Seraph Civilization Patches
 
-Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.17`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
+Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.18`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
 
 [更新日志 / Changelog](CHANGELOG.md)
 
@@ -18,6 +18,7 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | QP Chisel Tools 1.17.9 | 手刨按显示模式工作。手刨和高级缩放仪只统计实际改动，空操作保留耐久和撤销记录。门工具首次设关门时使用目标形状，之后由服务端读取复制内容。联动选择按工具槽分开保存。 |
 | 车船与石板 | 车船连续货位占用、石板装卸和旧存档石板回收 |
 | 坐骑护甲 | Jaunt 处理坐骑受伤时跳过物品数据不完整的装备槽，保留有效护甲的减伤和耐久消耗 |
+| 捕捉与马具 | Catch Livestock 的右键和独立捕捉键跳过 Equus 成年马，避免拦截 Jaunt 的马具拆卸操作。幼马和其他动物沿用原捕捉规则。 |
 | 马拉手推车 | Equus 成年马可通过马辕牵引 Cartwright’s Caravan 的宽车和窄车。挂接后马、马辕和车共用地形碰撞箱，遇阻会一起停住并保持连接。制作、挂接和解挂步骤见游戏内生存手册《马拉手推车》。 |
 | 渲染 | Toolsmith 和玩家网格恢复，Dead 存活玩家可见性兼容，披风渲染恢复及失效纹理图集防护 |
 | 界面 | 创意分类滚动、Jaunt 骑乘 HUD、Komet 快捷键和中文字体兼容 |
@@ -25,6 +26,7 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | 物品与资产 | Billposting 张贴与取下、VintageCanvas 绘画与纹理、Envelopes 戒指预览及 Candela 火把修复 |
 | 配方与显示 | 披风、蜂箱木桶、海草、硫酸铬、派、Long-term food 配方与食品兼容 |
 | 乡村烹饪 | 烤盘可放在围石篝火或石烤炉的烹饪空间煎肉。副手持夹钳操作，按配方加入配菜和炖液后，主手空手取盘，移入预热的石烤炉烘焙空间烤熟 |
+| 晾晒架 | Cottage Industry 晾晒架优先使用 Butchering 烟熏配方。支持 Rustic Cookery 的红肉大肉、野味大肉和整鱼，以及 Primitive Survival 的禽肉、腌制禽肉、鱼片和四种捆扎肉。 |
 | 启动 | Komet 与 Primitive Survival 共存兼容 |
 | 信息限制 | 时间、坐标、调试信息与查询命令限制，Immersive Maps 坐标界面兼容 |
 
@@ -69,6 +71,12 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | `RedactCoordinateNotifications` | `true` | 隐去通知中的坐标 |
 
 `vsscpmod-quarry-carry.json` 不再生成或读取。旧版本留下的同名文件不会施加石板背包栏、减速、数量或动作限制。
+
+## 晾晒架烟熏
+
+需要满足 Cottage Industry 原有的烟熏条件。整鱼保留鱼种和生长阶段，切过的大肉保留剩余份数。Primitive Survival 的红肉、野味肉、禽肉、鱼肉每捆产出四份对应的烟熏肉，按晾晒架原有操作逐份取下。
+
+旧版只有“已烟熏”标记的肉，放回架子再取下即可转换为已注册的对应成品。蛇肉和蟹肉没有专属烟熏成品，沿用晾晒架的“已烟熏”标记和保鲜倍率。
 
 ## 数据文件
 

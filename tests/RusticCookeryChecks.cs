@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Newtonsoft.Json.Linq;
 using SeraphCivilizationPatches;
@@ -60,7 +61,9 @@ static class RusticCookeryChecks
             _ => null
         });
         var cook = new Cook();
-        var player = Proxy.Create<IPlayer>((m, _) => m.Name switch { "get_InventoryManager" => inventory, "get_Entity" => cook, _ => null });
+        var player = (TestServerPlayer)RuntimeHelpers.GetUninitializedObject(typeof(TestServerPlayer));
+        player.InventoryManager = inventory;
+        player.Entity = cook;
         var claims = Proxy.Create<ILandClaimAPI>((m, _) => m.Name == "TryAccess");
         var accessor = Proxy.Create<IBlockAccessor>((m, _) => m.Name switch { "GetBlockEntity" => stove, "GetBlock" => top, _ => null });
         var logger = Proxy.Create<ILogger>((m, a) => {

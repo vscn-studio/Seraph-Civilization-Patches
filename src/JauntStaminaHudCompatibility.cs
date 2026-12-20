@@ -18,6 +18,7 @@ internal sealed class JauntStaminaHudCompatibility : IDisposable
     private readonly Harmony harmony = new(HarmonyId);
     private readonly Type hudType;
     private readonly FieldInfo iconTexture;
+    private readonly FieldInfo? rayCastTexture, pathFollowTexture;
     private readonly FieldInfo iconTextures;
     private readonly Dictionary<LoadedTexture, (double Top, double Bottom)> visibleBounds = new();
     private readonly Func<object?> getSystem;
@@ -38,7 +39,10 @@ internal sealed class JauntStaminaHudCompatibility : IDisposable
     {
         this.api = api;
         this.hudType = hudType;
-        iconTexture = AccessTools.Field(renderer, "activeTexture") ?? throw new MissingFieldException(renderer.FullName, "activeTexture");
+        iconTexture = AccessTools.Field(renderer, "activeGaitTexture") ?? AccessTools.Field(renderer, "activeTexture")
+            ?? throw new MissingFieldException(renderer.FullName, "activeGaitTexture / activeTexture");
+        rayCastTexture = AccessTools.Field(renderer, "activeRayCastTexture");
+        pathFollowTexture = AccessTools.Field(renderer, "activePathFollowTexture");
         iconTextures = AccessTools.Field(renderer, "texturesDict") ?? throw new MissingFieldException(renderer.FullName, "texturesDict");
         var system = AccessTools.PropertyGetter(renderer, "ModSystem") ?? throw new MissingMemberException("Jaunt ModSystem");
         getSystem = system.CreateDelegate<Func<object?>>();
@@ -119,6 +123,12 @@ internal sealed class JauntStaminaHudCompatibility : IDisposable
         var render = owner.api.Render;
         // Reuse Jaunt's current gait SVG texture; no uploads or image generation per frame.
         render.RenderTexture(texture.TextureId, x, y, size, size, 50, progress ? EmptyColor : null);
+        // Jaunt 3.4 renders two more status icons in the same method we replace.
+        double spacing = size + GuiElement.scaled(5f);
+        if (owner.rayCastTexture?.GetValue(__instance) is LoadedTexture { TextureId: > 0 } ray)
+            render.RenderTexture(ray.TextureId, x + spacing, y, size, size);
+        if (owner.pathFollowTexture?.GetValue(__instance) is LoadedTexture { TextureId: > 0 } path)
+            render.RenderTexture(path.TextureId, x + 2 * spacing, y, size, size);
         if (!progress) return false;
         double fraction = Math.Clamp((double)value / max, 0, 1);
         var visible = owner.GetVisibleBounds(__instance, texture);

@@ -144,7 +144,8 @@ static class JauntHudChecks
         var iconType = jaunt.GetType("Jaunt.Hud.HudIconRenderer", true)!;
         var icon = RuntimeHelpers.GetUninitializedObject(iconType);
         var texture = new LoadedTexture(api) { TextureId = 42, Width = 75, Height = 75 };
-        AccessTools.Field(iconType, "activeTexture").SetValue(icon, texture);
+        var gait = AccessTools.Field(iconType, "activeGaitTexture") ?? AccessTools.Field(iconType, "activeTexture");
+        gait.SetValue(icon, texture);
         var renderIcon = AccessTools.Method(iconType, "OnRenderFrame");
         void Draw() { draws.Clear(); labels.Clear(); renderIcon.Invoke(icon, [0.016f, EnumRenderStage.Ortho]); }
         var stamina = new TreeAttribute();
@@ -171,7 +172,7 @@ static class JauntHudChecks
         {
             Route("OnMouseMove"); Route("OnMouseDown"); Route("OnMouseUp");
             Check(hud.ShouldReceiveMouseEvents() && receiver.Moves == 0 && receiver.Downs == 0 && receiver.Ups == 0,
-                "actual Jaunt 3.3.1 HUD reproduces blocked hotbar hover, press and release within the logged invisible bounds");
+                "actual Jaunt HUD reproduces blocked hotbar hover, press and release within the logged invisible bounds");
             enabled = false;
             Check(create.Invoke(null, [api]) == null, "missing optional Jaunt leaves GUI input untouched");
             enabled = true;
@@ -199,6 +200,21 @@ static class JauntHudChecks
             Check(draws[0].X == 537.5 && draws[0].Y == 882 && draws[1].ClipTop == 919.5,
                 "horse icon keeps configured horizontal placement and moves up 18 GUI units");
             Check(draws[0].Color!.R < .3 && draws[1].Color!.G > .7, "empty silhouette is dark and available stamina is gold");
+            if (gait.Name == "activeGaitTexture")
+            {
+                var ray = AccessTools.Field(iconType, "activeRayCastTexture");
+                var path = AccessTools.Field(iconType, "activePathFollowTexture");
+                ray.SetValue(icon, new LoadedTexture(api) { TextureId = 51 });
+                path.SetValue(icon, new LoadedTexture(api) { TextureId = 52 });
+                Draw();
+                Check(draws.Count == 4 && draws[1].Texture == 51 && draws[2].Texture == 52 &&
+                    draws[1].X == draws[0].X + 80 && draws[2].X == draws[0].X + 160 &&
+                    draws[1].Y == draws[0].Y && draws[2].Y == draws[0].Y && draws[3].Texture == 42,
+                    "Jaunt 3.4 ray casting and path following icons stay beside the gait icon");
+                ray.SetValue(icon, null);
+                path.SetValue(icon, null);
+                Draw();
+            }
             Check(labels.Count == 1 && !labels[0].Clipped && labels[0].X + labels[0].Width / 2 == draws[0].X + 37.5
                 && labels[0].Y + labels[0].Height / 2 == draws[0].Y + 37.5,
                 "percentage overlay is centered on the horse and is outside the stamina fill clip");
@@ -268,7 +284,7 @@ static class JauntHudChecks
             var paddedTexture = new LoadedTexture(api) { TextureId = 44, Width = 75, Height = 75 };
             textures.Add("jaunt:textures/hud/idle.svg", paddedTexture);
             AccessTools.Field(iconType, "texturesDict").SetValue(icon, textures);
-            AccessTools.Field(iconType, "activeTexture").SetValue(icon, paddedTexture);
+            gait.SetValue(icon, paddedTexture);
             RuntimeEnv.GUIScale = 1;
             Stamina(20, 100); Draw();
             Check(Math.Abs(draws[1].ClipHeight!.Value - 7) < 0.0001 && Math.Abs(draws[1].ClipTop!.Value - draws[0].Y - 43) < 0.0001 && rasterizations == 1,
@@ -280,7 +296,7 @@ static class JauntHudChecks
                 "full silhouette fills exactly and cached margins avoid repeated SVG rasterization");
             var brokenTexture = new LoadedTexture(api) { TextureId = 45, Width = 75, Height = 75 };
             textures.Add("jaunt:textures/hud/broken.svg", brokenTexture);
-            AccessTools.Field(iconType, "activeTexture").SetValue(icon, brokenTexture);
+            gait.SetValue(icon, brokenTexture);
             failSvg = true; Draw(); Draw();
             Check(draws[1].ClipHeight == 75 && rasterizations == 2,
                 "SVG inspection failure falls back to full image and is not retried every frame");

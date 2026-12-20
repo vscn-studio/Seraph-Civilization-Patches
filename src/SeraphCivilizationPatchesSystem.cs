@@ -21,6 +21,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private FenceReinforcementCompatibility? fenceReinforcement;
     private InventoryInputDiagnostics? inventoryDiagnostics;
     private JauntArmorCompatibility? jauntArmor;
+    private CatchLivestockCompatibility? catchLivestock;
     private ChiselToolsCompatibility? chiselTools;
     private JauntStaminaHudCompatibility? jauntStaminaHud;
     private BillpostingFontCompatibility? billpostingFont;
@@ -34,6 +35,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private LegacyHorsePlowCleanup? legacyHorsePlowCleanup;
     private ChromiumSulfateCookingCompatibility? chromiumSulfate;
     private RusticCookeryCompatibility? rusticCookery;
+    private DryingRackCompatibility? dryingRack;
     private PieBarrelTextureCompatibility? pieBarrelTexture;
     private EnvelopeEngravingCompatibility? envelopeEngraving;
     private CandelaClickUpTorchesCompatibility? candelaClickUpTorches;
@@ -60,12 +62,14 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         ModCommands.Root(api);
         fenceReinforcement = FenceReinforcementCompatibility.TryCreate(api);
         jauntArmor = JauntArmorCompatibility.TryCreate(api);
+        catchLivestock = CatchLivestockCompatibility.TryCreate(api);
         chiselTools = ChiselToolsCompatibility.TryCreate(api);
         loggingCarryOn = LoggingCarryOnCompatibility.TryCreate(api);
         quarryShip = QuarryShipCompatibility.TryCreate(api);
         chromiumSulfate = ChromiumSulfateCookingCompatibility.TryCreate(api);
         api.RegisterBlockEntityBehaviorClass("VsscpmodCookingTopDishMesh", typeof(CookingTopDishMesh));
         rusticCookery = RusticCookeryCompatibility.TryCreate(api);
+        dryingRack = DryingRackCompatibility.TryCreate(api);
         vintageCanvasPaint = VintageCanvasPaintCompatibility.TryCreate(api);
         candelaClickUpTorches = CandelaClickUpTorchesCompatibility.TryCreate(api);
         billpostingInteraction = BillpostingInteractionCompatibility.TryCreate(api);
@@ -191,6 +195,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         chromiumSulfate = null;
         rusticCookery?.Dispose();
         rusticCookery = null;
+        dryingRack?.Dispose();
+        dryingRack = null;
         toolsmithCrafting?.Dispose();
         toolsmithCrafting = null;
         quarryShip?.Dispose();
@@ -205,6 +211,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         jauntStaminaHud = null;
         jauntArmor?.Dispose();
         jauntArmor = null;
+        catchLivestock?.Dispose();
+        catchLivestock = null;
         chiselTools?.Dispose();
         chiselTools = null;
         billpostingFont?.Dispose();

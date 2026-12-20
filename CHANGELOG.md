@@ -1,6 +1,20 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.17 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.18 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.18 — 2026-12-20
+
+**中文**
+- 修复 Catch Livestock 拦截 Jaunt 马具拆卸操作的问题。右键和独立捕捉键都会跳过 Equus 成年马，幼马和其他动物沿用原捕捉规则。
+- 恢复 Jaunt 3.4.0 骑乘体力界面的鼠标穿透和体力百分比显示，保留新版的射线检测与路径跟随图标。
+- Cottage Industry 晾晒架现在能产出 Rustic Cookery 的烟熏大肉和整条烟熏鱼，保留大肉剩余份数、鱼种和生长阶段。新增对 Primitive Survival 禽肉、腌制禽肉、鱼片和四种捆扎肉的烟熏支持，每捆产出四份。已有的 Butchering 烟熏配方优先。
+- 旧存档中只有“已烟熏”标记的肉，放回晾晒架再取下即可转换为对应成品。蛇肉和蟹肉没有专属烟熏成品，继续使用原有标记和保鲜加成。
+
+**English**
+- Fixed Catch Livestock blocking saddle and gear removal in Jaunt. Both right-click and the catch hotkey now skip adult Equus horses. Foals and other animals keep their original capture rules.
+- Restored mouse input passthrough and stamina percentages on Jaunt 3.4.0’s riding HUD while keeping the new ray casting and path following icons.
+- Cottage Industry drying racks now produce Rustic Cookery smoked slabs and whole smoked fish, preserving remaining portions, fish species and growth stages. Racks also support Primitive Survival smoked poultry, cured poultry, fish fillets and all four meat bundles. Each bundle yields four portions. Existing Butchering recipes take priority.
+- To convert meat marked as smoked in older saves, hang it on the rack and take it down again. Snake and crab meat have no dedicated smoked variants and keep the original label and shelf life bonus.
 
 ## 1.0.17 — 2026-12-20
 
