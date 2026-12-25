@@ -13,6 +13,9 @@ static class SeaweedPatchChecks
     private const string Original = """
         [{"op":"addmerge","path":"/drops/-","value":{"type":"item","code":"ashes:plantdebris-seaweed","quantity":{"avg":1,"var":1}},"file":"game:blocktypes/plant/aquatic/seaweed.json","side":"Server"}]
         """;
+    private const string Replacement = """
+        [{"op":"replace","path":"/drops","value":[{"type":"item","code":"ashes:plantdebris-seaweed","quantity":{"avg":1,"var":0.25}}],"file":"game:blocktypes/plant/aquatic/seaweed.json","side":"Server"}]
+        """;
 
     public static void Run(string root)
     {
@@ -36,12 +39,15 @@ static class SeaweedPatchChecks
         });
         var patchAsset = Asset("ashes:patches/survival-blocktypes-plant-aquatic-seaweed.json", () => patchBytes, b => patchBytes = b);
         var blockAsset = Asset("game:blocktypes/plant/aquatic/seaweed.json", () => blockBytes, b => blockBytes = b);
+        const string compatPath = "patches/compatibility/valley-of-ashes-long-term-food.json";
+        byte[] compatBytes = File.ReadAllBytes(Path.Combine(root, "assets/vsscpmod", compatPath));
+        var compatAsset = Asset("vsscpmod:" + compatPath, () => compatBytes, b => compatBytes = b);
         bool enabled = true;
         EnumAppSide side = EnumAppSide.Server;
         var errors = new List<object?[]>();
         var logger = Proxy.Create<ILogger>((m, a) => { if (m.Name == "Error") errors.Add(a!); return null; });
         var assets = Proxy.Create<IAssetManager>((m, a) => m.Name == "TryGet" ?
-            ((AssetLocation)a![0]!).Domain == "ashes" ? patchAsset : blockAsset : null);
+            ((AssetLocation)a![0]!).Domain switch { "ashes" => patchAsset, "vsscpmod" => compatAsset, _ => blockAsset } : null);
         var mods = Proxy.Create<IModLoader>((m, _) => m.Name == "IsModEnabled" ? enabled : null);
         var world = Proxy.Create<IServerWorldAccessor>((m, _) => m.Name == "get_Logger" ? logger : null);
         var api = Proxy.Create<ICoreServerAPI>((m, _) => m.Name switch
@@ -81,12 +87,11 @@ static class SeaweedPatchChecks
         system.AssetsLoaded(api);
         Check(Encoding.UTF8.GetString(patchBytes) == safeAshes, "preparation is idempotent");
 
-        string fixes = new JArray(JArray.Parse(File.ReadAllText(Path.Combine(root,
-            "assets/vsscpmod/patches/compatibility/valley-of-ashes-long-term-food.json")))
+        string Fixes() => new JArray(JArray.Parse(Encoding.UTF8.GetString(compatBytes))
             .Where(p => (string?)p["file"] == "game:blocktypes/plant/aquatic/seaweed.json")).ToString();
         string wild = """[{"op":"remove","path":"/drops","file":"game:blocktypes/plant/aquatic/seaweed.json","side":"Server"}]""";
         string food = """[{"op":"replace","path":"/drops","value":[{"type":"block","code":"seaweed-section","quantity":{"avg":1,"var":0},"tool":"knife"},{"type":"block","code":"seaweed-section","quantity":{"avg":1}}],"file":"game:blocktypes/plant/aquatic/seaweed.json","side":"Server"}]""";
-        var groups = new Dictionary<string, string> { ["ashes"] = safeAshes, ["wildfarmingfork"] = wild, ["vsscpmod"] = fixes };
+        var groups = new Dictionary<string, string> { ["ashes"] = safeAshes, ["wildfarmingfork"] = wild, ["vsscpmod"] = Fixes() };
         var resolver = typeof(RegistryObjectType).GetMethod("solveByType", BindingFlags.Static | BindingFlags.NonPublic)!;
         // Long-term Food loads first in the pack. Exercise every ordering of
         // Ashes, Wild Farming and our patch, plus both orders without Wild Farming.
@@ -96,7 +101,7 @@ static class SeaweedPatchChecks
                 orders.Add([first, second, groups.Keys.Single(k => k != first && k != second)]);
         orders.Add(["ashes", "vsscpmod"]);
         orders.Add(["vsscpmod", "ashes"]);
-        foreach (string[] order in orders)
+        void CheckOrder(string[] order, double variance)
         {
             blockBytes = Encoding.UTF8.GetBytes("{\"drops\":[]}");
             failures = 0;
@@ -108,17 +113,41 @@ static class SeaweedPatchChecks
                 var resolved = JObject.Parse(Encoding.UTF8.GetString(blockBytes));
                 resolver.Invoke(null, [resolved, "seaweed-" + part, new Vintagestory.API.Datastructures.OrderedDictionary<string, string>()]);
                 var drops = (JArray)resolved["drops"]!;
-                Check(drops.Count == 3 && drops.Count(d => (string?)d["code"] == "ashes:plantdebris-seaweed") == 1
-                    && drops.Count(d => (string?)d["code"] == "seaweed-section") == 2,
+                Check(drops.Count == 3 && drops.Count(d => (string?)d["code"] == "ashes:plantdebris-seaweed"
+                        && (double?)d["quantity"]?["var"] == variance) == 1
+                    && drops.Count(d => (string?)d["code"] == "seaweed-section") == 2
+                    && drops.Count(d => (string?)d["tool"] == "knife") == 1,
                     "preserve food and one debris drop: " + part);
             }
         }
-        // Ashes alone must retain existing drops when no Long-term Food fix runs.
-        blockBytes = Encoding.UTF8.GetBytes("{\"drops\":[{\"code\":\"other:existing\"}]}");
+        foreach (var order in orders) CheckOrder(order, 1);
+
+        blockBytes = Encoding.UTF8.GetBytes("{}");
         failures = 0;
-        Apply(safeAshes, "ashes:patches/seaweed.json", ref failures);
-        Check(failures == 0 && JArray.Parse(JObject.Parse(Encoding.UTF8.GetString(blockBytes))["drops"]!.ToString()).Count == 2,
-            "standalone Ashes preserves existing drops");
+        Apply(Replacement, "ashes:patches/seaweed.json", ref failures);
+        Check(failures == 1 && errors.Count > 0, "Ashes 1.5.2 reproduces replace on missing drops");
+        errors.Clear();
+        patchBytes = Encoding.UTF8.GetBytes(Replacement);
+        system.AssetsLoaded(api);
+        groups["ashes"] = Encoding.UTF8.GetString(patchBytes);
+        groups["vsscpmod"] = Fixes();
+        system.AssetsLoaded(api);
+        Check(groups["ashes"] == Encoding.UTF8.GetString(patchBytes) && groups["vsscpmod"] == Fixes(), "1.5.2 idempotence");
+        foreach (var order in orders) CheckOrder(order, 0.25);
+        string unrelated = Replacement.Replace("ashes:plantdebris-seaweed", "other:drop");
+        patchBytes = Encoding.UTF8.GetBytes(unrelated);
+        system.AssetsLoaded(api);
+        Check(Encoding.UTF8.GetString(patchBytes) == unrelated, "unrelated replacement untouched");
+
+        // Ashes alone must retain existing drops when no Long-term Food fix runs.
+        foreach (string prepared in new[] { safeAshes, groups["ashes"] })
+        {
+            blockBytes = Encoding.UTF8.GetBytes("{\"drops\":[{\"code\":\"other:existing\"}]}");
+            failures = 0;
+            Apply(prepared, "ashes:patches/seaweed.json", ref failures);
+            Check(failures == 0 && JObject.Parse(Encoding.UTF8.GetString(blockBytes))["drops"] is JArray { Count: 2 },
+                "standalone Ashes preserves existing drops");
+        }
         Console.WriteLine($"{count} seaweed patch checks passed.");
     }
 

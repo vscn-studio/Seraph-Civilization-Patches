@@ -7,7 +7,7 @@ using Vintagestory.API.Config;
 
 namespace SeraphCivilizationPatches;
 
-/// <summary>Komet's private Cairo canvas bypasses the game's font setup and glyph fallback.</summary>
+/// <summary>Use a CJK face for both Komet's cached font metrics and Cairo drawing.</summary>
 internal sealed class KometFontCompatibility : IDisposable
 {
     private const string HarmonyId = "vsscpmod.komet-font";
@@ -41,30 +41,20 @@ internal sealed class KometFontCompatibility : IDisposable
             Type canvas = AccessTools.TypeByName("Komet.Hud.HudCanvas")
                 ?? throw new TypeLoadException("Komet.Hud.HudCanvas");
             Type fonts = canvas.Assembly.GetType("Komet.Hud.HudFonts", true)!;
-            Type ui = canvas.Assembly.GetType("Komet.Hud.HudUiFonts", true)!;
-            MethodInfo setup = AccessTools.DeclaredMethod(canvas, "Setup", [typeof(Context), typeof(CairoFont), typeof(double)])
-                ?? throw new MissingMethodException(canvas.FullName, "Setup");
             MethodInfo update = AccessTools.DeclaredMethod(fonts, "Update", [typeof(double)])
                 ?? throw new MissingMethodException(fonts.FullName, "Update");
-            MethodInfo updateUi = AccessTools.DeclaredMethod(ui, "Update", [typeof(double)])
-                ?? throw new MissingMethodException(ui.FullName, "Update");
             fix.hudFonts = FontProperties(fonts);
-            fix.uiFonts = FontProperties(ui);
             fix.hudScale = AccessTools.Field(fonts, "_scale") ?? throw new MissingFieldException(fonts.FullName, "_scale");
-            fix.family = AccessTools.Property(ui, "Family") ?? throw new MissingMemberException(ui.FullName, "Family");
-            fix.strongFamily = AccessTools.Property(ui, "StrongFamily") ?? throw new MissingMemberException(ui.FullName, "StrongFamily");
-            if (!setup.IsStatic || setup.ReturnType != typeof(void) || fix.hudScale.FieldType != typeof(long)
-                || fix.family.PropertyType != typeof(string) || fix.family.SetMethod?.IsStatic != true
-                || fix.strongFamily.PropertyType != typeof(string) || fix.strongFamily.SetMethod?.IsStatic != true)
+            if (update.IsStatic || update.ReturnType != typeof(void) || fix.hudScale.IsStatic || fix.hudScale.FieldType != typeof(long))
                 throw new InvalidOperationException("Unsupported Komet font signature");
 
             current?.Dispose();
             current = fix;
-            // Setup is shared by measuring and painting, including background canvases.
-            fix.harmony.Patch(setup, postfix: new HarmonyMethod(typeof(KometFontCompatibility), nameof(UseChineseFace)));
-            // Set names before Update computes cached row heights and font epochs.
+            // Single-DLL builds share HudFonts between OptionsScreen and the HUD.
+            // HudCanvas.Use calls CairoFont.SetupContext on those same objects.
+            if (canvas.Assembly.GetType("Komet.Hud.HudUiFonts") is { } ui)
+                fix.PatchSeparateMenu(canvas, ui);
             fix.harmony.Patch(update, prefix: new HarmonyMethod(typeof(KometFontCompatibility), nameof(UpdateHudFonts)));
-            fix.harmony.Patch(updateUi, prefix: new HarmonyMethod(typeof(KometFontCompatibility), nameof(UpdateUiFonts)));
             api.Logger.Notification("[vsscpmod] Komet Chinese font compatibility enabled (measurement, menu and HUD).");
             return fix;
         }
@@ -76,10 +66,28 @@ internal sealed class KometFontCompatibility : IDisposable
         }
     }
 
+    private void PatchSeparateMenu(Type canvas, Type ui)
+    {
+        MethodInfo setup = AccessTools.DeclaredMethod(canvas, "Setup", [typeof(Context), typeof(CairoFont), typeof(double)])
+            ?? throw new MissingMethodException(canvas.FullName, "Setup");
+        MethodInfo updateUi = AccessTools.DeclaredMethod(ui, "Update", [typeof(double)])
+            ?? throw new MissingMethodException(ui.FullName, "Update");
+        uiFonts = FontProperties(ui);
+        family = AccessTools.Property(ui, "Family") ?? throw new MissingMemberException(ui.FullName, "Family");
+        strongFamily = AccessTools.Property(ui, "StrongFamily") ?? throw new MissingMemberException(ui.FullName, "StrongFamily");
+        if (!setup.IsStatic || setup.ReturnType != typeof(void) || updateUi.IsStatic || updateUi.ReturnType != typeof(void)
+            || family.PropertyType != typeof(string) || family.SetMethod?.IsStatic != true
+            || strongFamily.PropertyType != typeof(string) || strongFamily.SetMethod?.IsStatic != true)
+            throw new InvalidOperationException("Unsupported Komet menu font signature");
+        harmony.Patch(setup, postfix: new HarmonyMethod(typeof(KometFontCompatibility), nameof(UseChineseFace)));
+        harmony.Patch(updateUi, prefix: new HarmonyMethod(typeof(KometFontCompatibility), nameof(UpdateUiFonts)));
+    }
+
     private static PropertyInfo[] FontProperties(Type type)
     {
-        PropertyInfo[] properties = type.GetProperties().Where(p => p.PropertyType == typeof(CairoFont) && p.GetMethod?.IsStatic == false).ToArray();
-        if (properties.Length != 7) throw new MissingMemberException(type.FullName, "seven Cairo font properties");
+        PropertyInfo[] properties = type.GetProperties().Where(p => p.PropertyType == typeof(CairoFont)
+            && p.GetMethod?.IsStatic == false && p.GetIndexParameters().Length == 0).ToArray();
+        if (properties.Length == 0) throw new MissingMemberException(type.FullName, "Cairo font properties");
         return properties;
     }
 

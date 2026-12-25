@@ -1,6 +1,20 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.18 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.19 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.19 — 2026-12-26
+
+**中文**
+- 修复 Wild Farming Fork 移除海草掉落后，Valley of Ashes 1.5.2 无法写入植物残渣的问题。与 Long-term food 共用时保留海草段，并按 Ashes 的配置掉落残渣。
+- 修复单 DLL 版 Komet 的设置页和 HUD 中文字体，保留分程序集版本的兼容逻辑。
+- 修复 Commercially 0.1.1 在模型缓存尚未创建时退出世界的空引用异常。
+- 移除 BodyPhys 旧档迁移功能。保留已有存档和备份，不影响 Seraph Leveling 与 SLSS 的技能效果面板。
+
+**English**
+- Fixed Valley of Ashes 1.5.2 failing to add plant debris after Wild Farming Fork removed the seaweed drop list. Long-term food keeps its seaweed sections and uses the debris quantity from Ashes.
+- Restored Chinese fonts in the options menu and HUD of single-DLL Komet builds while retaining support for split assemblies.
+- Fixed a null reference when Commercially 0.1.1 shuts down without having created its mesh cache.
+- Removed legacy BodyPhys save migration. Existing saves, backups and the Seraph Leveling / SLSS skill panel are unaffected.
 
 ## 1.0.18 — 2026-12-20
 

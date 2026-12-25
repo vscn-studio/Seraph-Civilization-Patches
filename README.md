@@ -1,6 +1,6 @@
 # Seraph Civilization Patches
 
-Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.18`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
+Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.19`，支持游戏 `1.22.3+`。客户端和服务端均需安装同一发布包，相关兼容功能随对应模组启用。
 
 [更新日志 / Changelog](CHANGELOG.md)
 
@@ -22,9 +22,11 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 | 马拉手推车 | Equus 成年马可通过马辕牵引 Cartwright’s Caravan 的宽车和窄车。挂接后马、马辕和车共用地形碰撞箱，遇阻会一起停住并保持连接。制作、挂接和解挂步骤见游戏内生存手册《马拉手推车》。 |
 | 渲染 | Toolsmith 和玩家网格恢复，Dead 存活玩家可见性兼容，披风渲染恢复及失效纹理图集防护 |
 | 界面 | 创意分类滚动、Jaunt 骑乘 HUD、Komet 快捷键和中文字体兼容 |
-| 技能与生理 | Seraph Leveling 与 SLSS 技能效果面板，满足兼容条件时迁移旧 BodyPhys 营养数据 |
+| 技能与生理 | Seraph Leveling 与 SLSS 技能效果面板 |
+| Commercially 0.1.1 | 修复未渲染过可换材质模型时退出世界的空引用异常，保留原有模型释放流程 |
+| 海草 | 兼容 Valley of Ashes 1.5.1 和 1.5.2 的掉落补丁。与 Wild Farming Fork、Long-term food 共用时保留海草段和植物残渣 |
 | 物品与资产 | Billposting 张贴与取下、VintageCanvas 绘画与纹理、Envelopes 戒指预览及 Candela 火把修复 |
-| 配方与显示 | 披风、蜂箱木桶、海草、硫酸铬、派、Long-term food 配方与食品兼容 |
+| 配方与显示 | 披风、蜂箱木桶、硫酸铬、派、Long-term food 配方与食品兼容 |
 | 乡村烹饪 | 烤盘可放在围石篝火或石烤炉的烹饪空间煎肉。副手持夹钳操作，按配方加入配菜和炖液后，主手空手取盘，移入预热的石烤炉烘焙空间烤熟 |
 | 晾晒架 | Cottage Industry 晾晒架优先使用 Butchering 烟熏配方。支持 Rustic Cookery 的红肉大肉、野味大肉和整鱼，以及 Primitive Survival 的禽肉、腌制禽肉、鱼片和四种捆扎肉。 |
 | 启动 | Komet 与 Primitive Survival 共存兼容 |
@@ -84,7 +86,6 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 
 | 路径 | 内容 |
 | --- | --- |
-| `ModData/vsscpmod-bodyphys-backups/` | 服务端旧 BodyPhys 数据迁移备份及迁移记录 |
 | `Logs/client-main.log`、`Logs/client-debug.log` | 客户端渲染、兼容及库存诊断日志 |
 
 ## 版权

@@ -28,7 +28,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private BillpostingInteractionCompatibility? billpostingInteraction;
     private KometHotkeyCompatibility? kometHotkeys;
     private KometFontCompatibility? kometFonts;
-    private BodyPhysMigration? bodyPhysMigration;
     private QuarryLoadShaders? quarryShaders;
     private QuarryShipCompatibility? quarryShip;
     private ICoreClientAPI? cartClient;
@@ -79,7 +78,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     public override void StartServerSide(ICoreServerAPI api)
     {
         flowerbedBloom = FlowerbedBloomCompatibility.TryCreate(api);
-        bodyPhysMigration = BodyPhysMigration.TryCreate(api);
         if (!api.ModLoader.IsModEnabled("horseplow"))
             legacyHorsePlowCleanup = LegacyHorsePlowCleanup.Install(api);
         loggingCarryOn?.RegisterRecoveryCommand(api);
@@ -179,8 +177,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         levelingPanel = null;
         levelingSurvival?.Dispose();
         levelingSurvival = null;
-        bodyPhysMigration?.Dispose();
-        bodyPhysMigration = null;
         vintageCanvasTexture?.Dispose();
         vintageCanvasTexture = null;
         vintageCanvasPaint?.Dispose();

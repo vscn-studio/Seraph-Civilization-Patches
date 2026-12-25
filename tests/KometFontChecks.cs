@@ -18,8 +18,19 @@ static class KometFontChecks
         string inputs = Path.Combine(root, "tests/dependencies/komet-font");
         Directory.CreateDirectory(inputs);
         using (var zip = ZipFile.OpenRead(TestPackages.Find(modsDirectory, "Komet-3.0.0-pre.3.zip")))
+        {
+            if (zip.GetEntry("Komet.Ui.dll") == null)
+            {
+                using var stream = zip.GetEntry("Komet.dll")!.Open();
+                using var bytes = new MemoryStream();
+                stream.CopyTo(bytes);
+                bytes.Position = 0;
+                RunSharedFonts(AssemblyLoadContext.Default.LoadFromStream(bytes));
+                return;
+            }
             foreach (var entry in zip.Entries.Where(e => e.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
                 entry.ExtractToFile(Path.Combine(inputs, Path.GetFileName(entry.FullName)), true);
+        }
         Assembly? Resolve(AssemblyLoadContext context, AssemblyName name)
         {
             string file = Path.Combine(inputs, name.Name + ".dll");
@@ -144,6 +155,78 @@ static class KometFontChecks
             newer?.Dispose(); fix?.Dispose();
             Lang.ChangeLanguage(originalLocale); GuiStyle.StandardFontName = originalFont; RuntimeEnv.GUIScale = originalScale;
             AssemblyLoadContext.Default.Resolving -= Resolve;
+        }
+    }
+
+    private static void RunSharedFonts(Assembly komet)
+    {
+        var fonts = komet.GetType("Komet.Hud.HudFonts", true)!;
+        var canvas = komet.GetType("Komet.Hud.HudCanvas", true)!;
+        var update = AccessTools.Method(fonts, "Update");
+        var logger = Proxy.Create<ILogger>((m, a) => { Console.WriteLine(m.Name + " " + string.Join(" ", a ?? [])); return null; });
+        var loader = Proxy.Create<IModLoader>((m, a) => m.Name == "IsModEnabled" && (string)a![0]! == "komet");
+        var api = Proxy.Create<ICoreClientAPI>((m, _) => m.Name switch
+        {
+            "get_ModLoader" => loader, "get_Logger" => logger, _ => null
+        });
+        var create = typeof(SeraphCivilizationPatches.SeraphCivilizationPatchesSystem).Assembly
+            .GetType("SeraphCivilizationPatches.KometFontCompatibility", true)!.GetMethod("TryCreate")!;
+        var original = (Lang.CurrentLocale, GuiStyle.StandardFontName, RuntimeEnv.GUIScale);
+        void Check(bool ok, string message)
+        {
+            if (!ok) throw new Exception("FAIL: " + message);
+            Console.WriteLine("PASS: " + message);
+        }
+        try
+        {
+            RuntimeEnv.GUIScale = 1;
+            GuiStyle.StandardFontName = "Arial";
+            Lang.ChangeLanguage("zh-cn");
+            using var view = (IDisposable)Activator.CreateInstance(canvas, [api])!;
+            var hud = Activator.CreateInstance(fonts)!;
+            var faces = new[] { "Text", "Header", "Title" }
+                .Select(n => (CairoFont)AccessTools.Property(fonts, n).GetValue(hud)!).ToArray();
+            string[] names = faces.Select(f => f.Fontname).ToArray();
+            int Update()
+            {
+                update.Invoke(hud, [1d]);
+                return (int)AccessTools.Property(fonts, "Epoch").GetValue(hud)!;
+            }
+            const string sample = "中文界面 設定 ABC 123";
+            void VerifyCanvas(CairoFont font)
+            {
+                AccessTools.Method(canvas, "BeginMeasure").Invoke(view, null);
+                double width = (double)AccessTools.Method(canvas, "TextWidth").Invoke(view, [font, sample])!;
+                var ctx = (Context)AccessTools.Field(canvas, "_ctx").GetValue(view)!;
+                Check(HasGlyphs(ctx, sample) && width > 0, "shared canvas measures CJK and Latin glyphs");
+                AccessTools.Method(canvas, "Text").Invoke(view, [0d, 0d, 24d, font, sample, null]);
+                Check(ctx.TextExtents(sample).XAdvance == width && HasGlyphs(ctx, sample), "measuring and drawing agree");
+            }
+            int before = Update();
+            using var fix = (IDisposable?)create.Invoke(null, [api]) ?? throw new Exception("Shared font patch failed");
+            int after = Update();
+            Check(after > before && Update() == after, "metrics invalidated once on installation");
+            Check(faces.All(f => f.Fontname == "Microsoft YaHei") && faces[1].FontWeight == FontWeight.Bold,
+                "menu and HUD use the CJK fallback without losing bold");
+            foreach (var face in faces) VerifyCanvas(face);
+            GuiStyle.StandardFontName = "Microsoft YaHei Light";
+            Lang.ChangeLanguage("zh-tw");
+            Check(Update() > after && faces.All(f => f.Fontname == GuiStyle.StandardFontName), "honors configured CJK font");
+            VerifyCanvas(faces[0]);
+            Lang.ChangeLanguage("en");
+            Update();
+            Check(faces.Select(f => f.Fontname).SequenceEqual(names), "English restores originals");
+            Lang.ChangeLanguage("zh-cn");
+            Update();
+            fix.Dispose();
+            Check(faces.Select(f => f.Fontname).SequenceEqual(names)
+                && Harmony.GetPatchInfo(update)?.Owners.Contains("vsscpmod.komet-font") != true, "unload restores fonts and removes patch");
+        }
+        finally
+        {
+            Lang.ChangeLanguage(original.Item1);
+            GuiStyle.StandardFontName = original.Item2;
+            RuntimeEnv.GUIScale = original.Item3;
         }
     }
 

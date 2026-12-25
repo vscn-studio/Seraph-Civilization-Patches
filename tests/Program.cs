@@ -50,7 +50,7 @@ switch (suite)
     case "komet": KometHotkeyChecks.Run(root, game, extra); break;
     case "komet-primitive": KometPrimitiveSurvivalChecks.Run(root, game, extra); break;
     case "komet-font": KometFontChecks.Run(root, game, extra); break;
-    case "bodyphys-migration": BodyPhysMigrationChecks.Run(root, game, extra); break;
+    case "commercially": CommerciallyChecks.Run(extra); break;
     case "leveling-survival": LevelingSurvivalChecks.Run(root, extra); break;
     case "billposting": BillpostingChecks.Run(root, game, extra); break;
     case "billposting-interaction": BillpostingInteractionChecks.Run(root, extra); break;

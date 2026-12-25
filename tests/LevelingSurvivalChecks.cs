@@ -228,6 +228,8 @@ static class LevelingSurvivalChecks
             var bridgeType = slss.GetType("Seraph.Client.SeraphClientBridge", true)!;
             var bridge = RuntimeHelpers.GetUninitializedObject(bridgeType);
             AccessTools.Field(panel, "bridge").SetValue(view, bridge);
+            // SLSS 1.0.32 checks the client's pause state before expiring a panel snapshot.
+            AccessTools.Field(bridgeType, "api")?.SetValue(bridge, api);
             AccessTools.Field(bridgeType, "channel").SetValue(bridge, Proxy.Create<IClientNetworkChannel>((m, _) => m.Name == "get_Connected" ? true : null));
             var packet = Activator.CreateInstance(slss.GetType("Seraph.Network.ServerSnapshot", true)!)!;
             Set(packet, "FunctionMetrics", array); Set(bridge, "Snapshot", packet); Set(bridge, "LastReceivedUtc", DateTime.UtcNow);
@@ -290,7 +292,7 @@ static class LevelingSurvivalChecks
                 scroll.CurrentYPosition = 0; scroll.TriggerChanged();
                 Check(WheelAt(scroll.Bounds.absX + 2, scroll.Bounds.absY + 20).IsHandled && scroll.CurrentYPosition > 0,
                     "wheel over skill scrollbar still scrolls the list");
-                Set(bridge, "LastReceivedUtc", DateTime.UtcNow.AddSeconds(-10));
+                Set(bridge, "LastReceivedUtc", DateTime.UtcNow.AddSeconds(-31));
                 Call(ui, "RefreshRows", view, composer);
                 Check(drawnText["vsscpmod.skill.miningSpeedMul"].Contains("Unavailable"), "stale snapshot clears previously visible skill values");
                 Set(bridge, "LastReceivedUtc", DateTime.UtcNow);
