@@ -8,7 +8,7 @@
     <Version>1.0.19</Version>
     <Authors>HansJack</Authors>
     <Copyright>Copyright (c) 2026 HansJack</Copyright>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <VINTAGE_STORY Condition="'$(VINTAGE_STORY)' == ''">E:/vintagestory/Vintagestory</VINTAGE_STORY>
   </PropertyGroup>

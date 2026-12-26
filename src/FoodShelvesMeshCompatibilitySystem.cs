@@ -1,4 +1,4 @@
-// Adapted from Offline No Spoil 1.6.1-pre.5, Copyright (c) 2026 VSCN-Studio (MIT).
+// Adapted from Offline No Spoil 1.6.1-pre.5, Copyright (c) 2026 VSCN-Studio. Upstream terms apply.
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;

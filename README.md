@@ -92,6 +92,6 @@ Vintage Story 整合包兼容补丁，模组 ID 为 `vsscpmod`，版本为 `1.0.
 
 马辕模型作者为 KitamuraEri。
 
-FoodShelves 柜体渲染修复及测试移植自 VSCN-Studio 的 Offline No Spoil 1.6.1-pre.5，采用 MIT 许可证。
+FoodShelves 柜体渲染修复及测试移植自 VSCN-Studio 的 Offline No Spoil 1.6.1-pre.5。该上游部分及其授权仍按原有第三方声明处理。
 
-Copyright (c) 2026 HansJack。采用 MIT 许可证，完整条款见 LICENSE。
+Copyright (c) 2026 HansJack。项目自有内容保留所有权利，禁止再次分发。第三方内容仍按各自声明处理，详见 LICENSE。
