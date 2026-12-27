@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.20 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.21 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.21 — 2026-12-27
+
+**中文**
+- 移植 1.23 的动物过度拥挤繁殖限制。附近动物密度超过默认阈值时暂停受孕，并使用短冷却重新检查。服务端判定，兼容原版繁殖行为及 Genelib 坐骑繁殖。
+
+**English**
+- Backported the 1.23 overcrowding limit for animal breeding. Conception pauses when nearby animal density exceeds the default thresholds, then retries after a short cooldown. The check runs on the server and supports vanilla breeding and Genelib mounts.
 
 ## 1.0.20 — 2026-12-27
 

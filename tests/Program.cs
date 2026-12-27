@@ -15,6 +15,7 @@ AssemblyLoadContext.Default.Resolving += (context, name) => {
 switch (suite)
 {
     case "core":
+        AnimalBreedingChecks.Run("");
         PlayerChunkChecks.Run();
         ChunkLoadBlockExchangeChecks.Run();
         ChiselRecoveryChecks.Run();
@@ -40,6 +41,7 @@ switch (suite)
     case "toolsmith": ToolsmithCraftingChecks.Run(root); break;
     case "cape-render": CapeRenderChecks.Run(extra); break;
     case "client-mesh": ClientMeshRecoveryChecks.Run(extra, args.ElementAtOrDefault(4)); break;
+    case "animal-breeding": AnimalBreedingChecks.Run(extra); break;
     case "logging": LoggingChecks.Run(root, extra); break;
     case "logging-progress": LoggingProgressChecks.Run(game, extra); break;
     case "canvas-paint": VintageCanvasPaintChecks.Run(extra, args.ElementAtOrDefault(4)); break;

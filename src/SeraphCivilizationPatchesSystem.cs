@@ -45,6 +45,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private ClientMeshRecovery? clientMeshRecovery;
     private CapeRenderCompatibility? capeRenderCompatibility;
     private CreativeTabSelector? creativeTabSelector;
+    private AnimalBreedingCrowdingCompatibility? animalBreedingCrowding;
 
     public override double ExecuteOrder() => 1.4;
 
@@ -77,6 +78,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
 
     public override void StartServerSide(ICoreServerAPI api)
     {
+        animalBreedingCrowding = AnimalBreedingCrowdingCompatibility.TryCreate(api);
         flowerbedBloom = FlowerbedBloomCompatibility.TryCreate(api);
         if (!api.ModLoader.IsModEnabled("horseplow"))
             legacyHorsePlowCleanup = LegacyHorsePlowCleanup.Install(api);
@@ -228,6 +230,7 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         clientInformation?.Dispose();
         clientInformation = null;
         serverInformation?.Dispose();
+        animalBreedingCrowding?.Dispose();
         serverInformation = null;
         coordinateDisplay?.Dispose();
         coordinateDisplay = null;
