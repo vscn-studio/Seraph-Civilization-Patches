@@ -6,9 +6,9 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 
 ## Installation
 
-**Version 1.0.21** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
+**Version 1.0.22** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
 
-1. Place `vsscpmod_1.0.21.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
+1. Place `vsscpmod_1.0.22.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
 2. For multiplayer, install the same version on the server and every client. Restart the game and server after installing or updating.
 3. Each compatibility patch activates when its corresponding mods are enabled. You can use any subset of the mods listed below.
 

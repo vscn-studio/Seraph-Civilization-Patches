@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.21 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.22 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.22 — 2026-12-28
+
+**中文**
+- 修复 VintageCanvas 在世界切换或区块重载后执行排队贴图更新时，使用失效图集索引导致客户端崩溃的问题。穿戴斗篷的渲染也会跳过无效的旧图集 mipmap 请求。
+
+**English**
+- Fixed a client crash when VintageCanvas runs queued painting texture updates after a world or chunk reload and the atlas position has become stale. Cape rendering also skips invalid mipmap requests for old atlases.
 
 ## 1.0.21 — 2026-12-27
 
