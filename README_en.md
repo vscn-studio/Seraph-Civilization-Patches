@@ -6,9 +6,9 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 
 ## Installation
 
-**Version 1.0.19** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
+**Version 1.0.20** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
 
-1. Place `vsscpmod_1.0.19.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
+1. Place `vsscpmod_1.0.20.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
 2. For multiplayer, install the same version on the server and every client. Restart the game and server after installing or updating.
 3. Each compatibility patch activates when its corresponding mods are enabled. You can use any subset of the mods listed below.
 
@@ -47,6 +47,7 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 
 | Mod or feature | What changes |
 | --- | --- |
+| Vanilla multiplayer | Prevents other players and their name tags from disappearing when the client unloads a chunk they have left. |
 | Scaffolding 1.4.1 | Wood and bamboo scaffolding keep their frames, decks and bases after the mesh cache clears. Optimize RAM mode can stay enabled. |
 | FoodShelves 3.x | Keeps cabinets visible after initial sync and when door, drawer, ice or water animations resume. When Offline No Spoil is enabled, it handles both rendering fixes to avoid duplicate patches. |
 | Toolsmith, Dead, capes | Restores tool and player meshes, keeps living players and capes visible, and guards against invalid texture atlases. |

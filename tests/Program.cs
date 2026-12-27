@@ -15,6 +15,7 @@ AssemblyLoadContext.Default.Resolving += (context, name) => {
 switch (suite)
 {
     case "core":
+        PlayerChunkChecks.Run();
         ChunkLoadBlockExchangeChecks.Run();
         ChiselRecoveryChecks.Run();
         FoodShelvesMeshChecks.Run();
@@ -26,6 +27,7 @@ switch (suite)
         InventoryDiagnosticsChecks.Run();
         break;
     case "chunk-load": ChunkLoadBlockExchangeChecks.Run(); ChiselRecoveryChecks.Run(); break;
+    case "player-chunk": PlayerChunkChecks.Run(); break;
     case "quarry": QuarryCarryOnChecks.Run(root); QuarryChecks.Run(root); break;
     case "chiseltools": ChiselToolsChecks.Run(extra); break;
     case "horse-cart": HorseCartChecks.Run(root, extra); break;

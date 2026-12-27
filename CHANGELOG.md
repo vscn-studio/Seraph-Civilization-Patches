@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.19 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.20 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.20 — 2026-12-27
+
+**中文**
+- 修复原版多人游戏中其他玩家跨区块后，模型和名称标签可能同时消失的问题。玩家刚加载就跨过区块边界时，客户端会正确移除旧区块中的玩家引用，避免卸载旧区块时误删仍在附近的玩家。玩家正常离开时仍按原版流程卸载。
+
+**English**
+- Fixed a vanilla multiplayer bug that could make another player and their name tag disappear together. When a player crosses a chunk boundary just after loading, the client now removes the old chunk’s reference to that player. Unloading the old chunk no longer despawns the nearby player. Normal despawning is unchanged.
 
 ## 1.0.19 — 2026-12-26
 
