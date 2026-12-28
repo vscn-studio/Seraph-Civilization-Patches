@@ -168,10 +168,6 @@ internal sealed class InformationDisplayPatches : IDisposable
     {
         foreach (var entry in texts) RefreshDynamicText(entry.Key);
         foreach (var entry in hovers) RefreshHoverText(entry.Key);
-        foreach (GuiDialog dialog in api.Gui.OpenedGuis.ToArray())
-        {
-            if (InformationRestrictions.ClientImmersiveMapsRestricted && dialog.GetType().FullName == "ImmersiveMaps.Gui.GuiDialogEditWaypoint") dialog.TryClose();
-        }
     }
 
     public void Dispose()

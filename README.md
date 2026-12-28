@@ -6,9 +6,9 @@
 
 ## 安装
 
-**版本 1.0.22** · 模组 ID `vsscpmod` · Vintage Story **1.22.3+**
+**版本 1.0.23** · 模组 ID `vsscpmod` · Vintage Story **1.22.3+**
 
-1. 将 `vsscpmod_1.0.22.zip` 放入游戏数据目录的 `Mods` 文件夹，无需解压。更新时移除旧版本。
+1. 将 `vsscpmod_1.0.23.zip` 放入游戏数据目录的 `Mods` 文件夹，无需解压。更新时移除旧版本。
 2. 多人游戏中，服务端和所有客户端都要安装同一版本。安装或更新后，重启游戏和服务器。
 3. 各项兼容补丁随对应模组启用。无需安装下表中的全部模组。
 
@@ -58,7 +58,7 @@
 | Commercially 0.1.1 | 修复模型缓存尚未创建时退出世界的空引用异常，保留原有资源释放流程。 |
 | Billposting、VintageCanvas、Envelopes、Candela | 修复张贴与取下、绘画与纹理、戒指预览和火把显示。 |
 | 人物与创意界面 | 同时启用 Seraph Leveling 和 SLSS 时，按 **C** 查看“技能效果”。修复创意分类滚动。 |
-| 信息限制 | 按服务端配置控制时间、坐标、调试信息、查询指令和 Immersive Maps 坐标界面。 |
+| 信息限制 | 按服务端配置控制时间、坐标、调试信息和查询指令。纸图显示由 Immersive Maps API 管理。 |
 
 <a name="player-guide"></a>
 
@@ -124,7 +124,6 @@
 | `HideCoordinates` | 隐藏坐标。 |
 | `HideDebugInfo` | 隐藏相关调试信息。 |
 | `BlockInformationCommands` | 根据已启用的限制拦截对应查询指令。 |
-| `HideImmersiveMapsCoordinateUi` | 隐藏 Immersive Maps 的坐标界面。 |
 | `RedactCoordinateNotifications` | 隐去通知中的坐标。 |
 
 <a name="older-saves"></a>

@@ -9,8 +9,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
 {
     private CraftingCountRenderer? renderer;
     private RknFloatingCountCompatibility? rknFloatingCounts;
-    private ImmersiveMapWaypointRenderer? mapWaypointRenderer;
-    private CoordinateDisplayCompatibility? coordinateDisplay;
     private RknCraftingCompatibility? rknCrafting;
     private ToolsmithCraftingCompatibility? toolsmithCrafting;
     private InformationRestrictions? serverInformation;
@@ -48,9 +46,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private AnimalBreedingCrowdingCompatibility? animalBreedingCrowding;
 
     public override double ExecuteOrder() => 1.4;
-
-    internal static bool UseIndependentMaps(IModLoader loader)
-        => loader.IsModEnabled("immersivemaps") && !loader.IsModEnabled("vsscsmod");
 
     public override void Start(ICoreAPI api)
     {
@@ -115,7 +110,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         billpostingFont = BillpostingFontCompatibility.TryCreate(api);
         inventoryDiagnostics = new InventoryInputDiagnostics(api);
         clientInformation = new InformationRestrictions(api);
-        coordinateDisplay = CoordinateDisplayCompatibility.TryCreate(api);
         rknCrafting = RknCraftingCompatibility.TryCreate(api);
         toolsmithCrafting = ToolsmithCraftingCompatibility.TryCreate(api);
         if (api.ModLoader.IsModEnabled("rkncrafting"))
@@ -124,12 +118,6 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
             api.Event.RegisterRenderer(renderer, EnumRenderStage.Ortho, "vsscpmod-crafting-counts");
             rknFloatingCounts = RknFloatingCountCompatibility.TryCreate(api, renderer);
             api.Logger.Notification("[vsscpmod] Floating crafting stack counts enabled.");
-        }
-        if (UseIndependentMaps(api.ModLoader))
-        {
-            mapWaypointRenderer = new ImmersiveMapWaypointRenderer(api);
-            api.Event.RegisterRenderer(mapWaypointRenderer, EnumRenderStage.Ortho, "vsscpmod-immersive-map-waypoints");
-            api.Logger.Notification("[vsscpmod] Immersive Maps waypoint strip enabled.");
         }
     }
 
@@ -232,16 +220,12 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         serverInformation?.Dispose();
         animalBreedingCrowding?.Dispose();
         serverInformation = null;
-        coordinateDisplay?.Dispose();
-        coordinateDisplay = null;
         rknCrafting?.Dispose();
         rknCrafting = null;
         rknFloatingCounts?.Dispose();
         rknFloatingCounts = null;
         renderer?.Dispose();
         renderer = null;
-        mapWaypointRenderer?.Dispose();
-        mapWaypointRenderer = null;
         base.Dispose();
     }
 }

@@ -6,9 +6,9 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 
 ## Installation
 
-**Version 1.0.22** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
+**Version 1.0.23** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
 
-1. Place `vsscpmod_1.0.22.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
+1. Place `vsscpmod_1.0.23.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
 2. For multiplayer, install the same version on the server and every client. Restart the game and server after installing or updating.
 3. Each compatibility patch activates when its corresponding mods are enabled. You can use any subset of the mods listed below.
 
@@ -56,7 +56,7 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 | Commercially 0.1.1 | Prevents a null reference when leaving a world before the mesh cache exists. Normal resource cleanup still runs. |
 | Billposting, VintageCanvas, Envelopes, Candela | Fixes posting and removal, painting and textures, ring previews and torch visuals. |
 | Character and creative menus | With Seraph Leveling and SLSS enabled, press **C** to see **Skill effects**. Creative tabs scroll correctly. |
-| Information restrictions | Server settings control time, coordinates, debug information, query commands and the Immersive Maps coordinate display. |
+| Information restrictions | Server settings control time, coordinates, debug information and query commands. Immersive Maps API manages paper map display. |
 
 ## Player guide
 
@@ -116,7 +116,6 @@ On first startup the server creates `ModConfig/vsscpmod-privacy.json` in its gam
 | `HideCoordinates` | Hides coordinates. |
 | `HideDebugInfo` | Hides related debug information. |
 | `BlockInformationCommands` | Blocks queries for information covered by the active restrictions. |
-| `HideImmersiveMapsCoordinateUi` | Hides the Immersive Maps coordinate display. |
 | `RedactCoordinateNotifications` | Removes coordinates from notifications. |
 
 ## Older saves

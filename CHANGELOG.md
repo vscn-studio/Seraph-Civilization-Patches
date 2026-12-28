@@ -1,6 +1,14 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.22 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.23 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.23 — 2026-12-28
+
+**中文**
+- 移除纸图航点导航条、坐标输入补丁及其单独配置。请使用 Immersive Maps API 的 `.imma` 和服务端 `HideCoordinates`。通用信息限制继续生效。
+
+**English**
+- Removed the paper map navigation strip, coordinate input patches and their dedicated setting. Use `.imma` and the server’s `HideCoordinates` in Immersive Maps API. General information restrictions remain in effect.
 
 ## 1.0.22 — 2026-12-28
 

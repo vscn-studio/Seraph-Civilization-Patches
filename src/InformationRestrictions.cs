@@ -15,7 +15,6 @@ public sealed class InformationAccessPacket
     [ProtoMember(2)] public bool HideTime { get; set; }
     [ProtoMember(3)] public bool HideCoordinates { get; set; }
     [ProtoMember(4)] public bool HideDebugInfo { get; set; }
-    [ProtoMember(5)] public bool HideImmersiveMapsCoordinateUi { get; set; }
     [ProtoMember(7)] public bool RedactCoordinateNotifications { get; set; }
     [ProtoMember(8)] public bool BlockInformationCommands { get; set; }
 }
@@ -27,7 +26,6 @@ public sealed class InformationRestrictionsConfig
     public bool HideCoordinates { get; set; } = true;
     public bool HideDebugInfo { get; set; } = true;
     public bool BlockInformationCommands { get; set; } = true;
-    public bool HideImmersiveMapsCoordinateUi { get; set; } = true;
     public bool RedactCoordinateNotifications { get; set; } = true;
 }
 
@@ -49,7 +47,6 @@ internal sealed class InformationRestrictions : IDisposable
     private bool clientHideTime;
     private bool clientHideCoordinates;
     private bool clientHideDebugInfo;
-    private bool clientHideImmersiveMaps;
     private bool clientRedactCoordinateNotifications;
     private bool clientBlockInformationCommands;
     private bool disposed;
@@ -58,7 +55,6 @@ internal sealed class InformationRestrictions : IDisposable
     internal static bool ClientTimeRestricted => client?.unrestricted != true && client?.clientHideTime == true;
     internal static bool ClientCoordinatesRestricted => client?.unrestricted != true && client?.clientHideCoordinates == true;
     internal static bool ClientDebugRestricted => client?.unrestricted != true && client?.clientHideDebugInfo == true;
-    internal static bool ClientImmersiveMapsRestricted => client?.unrestricted != true && client?.clientHideImmersiveMaps == true;
     internal static bool ClientCoordinateNotificationsRestricted => client?.unrestricted != true && client?.clientRedactCoordinateNotifications == true;
 
     public InformationRestrictions(ICoreServerAPI api)
@@ -110,9 +106,9 @@ internal sealed class InformationRestrictions : IDisposable
 
     private bool HasAnyFeatureEnabled => config.InformationRestrictionsEnabled &&
         (config.HideTime || config.HideCoordinates || config.HideDebugInfo || config.BlockInformationCommands ||
-         config.HideImmersiveMapsCoordinateUi || config.RedactCoordinateNotifications);
+         config.RedactCoordinateNotifications);
 
-    private enum Feature { Time, Coordinates, Debug, Commands, ImmersiveMaps, CoordinateNotifications }
+    private enum Feature { Time, Coordinates, Debug, Commands, CoordinateNotifications }
 
     private bool IsFeatureRestricted(IPlayer player, Feature feature)
     {
@@ -123,7 +119,6 @@ internal sealed class InformationRestrictions : IDisposable
             Feature.Coordinates => config.HideCoordinates,
             Feature.Debug => config.HideDebugInfo,
             Feature.Commands => config.BlockInformationCommands,
-            Feature.ImmersiveMaps => config.HideImmersiveMapsCoordinateUi,
             Feature.CoordinateNotifications => config.RedactCoordinateNotifications,
             _ => false
         };
@@ -185,7 +180,6 @@ internal sealed class InformationRestrictions : IDisposable
             HideTime = restricted && config.HideTime,
             HideCoordinates = restricted && config.HideCoordinates,
             HideDebugInfo = restricted && config.HideDebugInfo,
-            HideImmersiveMapsCoordinateUi = restricted && config.HideImmersiveMapsCoordinateUi,
             RedactCoordinateNotifications = restricted && config.RedactCoordinateNotifications,
             BlockInformationCommands = restricted && config.BlockInformationCommands
         }, player);
@@ -210,7 +204,6 @@ internal sealed class InformationRestrictions : IDisposable
         clientHideTime = packet.HideTime;
         clientHideCoordinates = packet.HideCoordinates;
         clientHideDebugInfo = packet.HideDebugInfo;
-        clientHideImmersiveMaps = packet.HideImmersiveMapsCoordinateUi;
         clientRedactCoordinateNotifications = packet.RedactCoordinateNotifications;
         clientBlockInformationCommands = packet.BlockInformationCommands;
         displays?.Refresh();
@@ -220,7 +213,7 @@ internal sealed class InformationRestrictions : IDisposable
     {
         unrestricted = false;
         clientHideTime = clientHideCoordinates = clientHideDebugInfo = false;
-        clientHideImmersiveMaps = clientRedactCoordinateNotifications = false;
+        clientRedactCoordinateNotifications = false;
         clientBlockInformationCommands = false;
         displays?.Refresh();
     }

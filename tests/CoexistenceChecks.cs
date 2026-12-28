@@ -16,21 +16,11 @@ static class CoexistenceChecks
         int count = 0;
         void Check(bool ok, string name) { if (!ok) throw new Exception(name); count++; Console.WriteLine("PASS: " + name); }
         var assembly = typeof(SeraphCivilizationPatchesSystem).Assembly;
-        var mapPolicy = AccessTools.Method(typeof(SeraphCivilizationPatchesSystem), "UseIndependentMaps");
-        var coordinates = assembly.GetType("SeraphCivilizationPatches.CoordinateDisplayCompatibility")!;
         var logger = Proxy.Create<ILogger>((_, _) => null);
-        foreach (var enabled in new[] { Array.Empty<string>(), new[] { "vsslssmod", "vsscsmod" }, new[] { "immersivemaps" },
-            new[] { "immersivemaps", "vsslssmod" }, new[] { "immersivemaps", "vsscsmod" }, new[] { "immersivemaps", "vsslssmod", "vsscsmod" } })
-        {
-            var loader = Proxy.Create<IModLoader>((m, a) => m.Name == "IsModEnabled" && enabled.Contains((string)a![0]!));
-            bool expected = enabled.Contains("immersivemaps") && !enabled.Contains("vsscsmod");
-            Check((bool)mapPolicy.Invoke(null, [loader])! == expected, "map ownership: " + string.Join(",", enabled));
-            if (!expected)
-            {
-                var api = Proxy.Create<ICoreClientAPI>((m, _) => m.Name == "get_ModLoader" ? loader : null);
-                Check(AccessTools.Method(coordinates, "TryCreate").Invoke(null, [api]) == null, "no map hooks outside independent-map mode");
-            }
-        }
+        Check(assembly.GetType("SeraphCivilizationPatches.CoordinateDisplayCompatibility") == null
+            && assembly.GetType("SeraphCivilizationPatches.ImmersiveMapWaypointRenderer") == null
+            && typeof(InformationRestrictionsConfig).GetProperty("HideImmersiveMapsCoordinateUi") == null,
+            "paper map display is managed by Immersive Maps API");
         foreach (string language in new[] { "en", "zh-cn" })
         {
             using var lang = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "assets/vsscpmod/lang/" + language + ".json")));
