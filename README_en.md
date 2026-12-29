@@ -6,9 +6,9 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 
 ## Installation
 
-**Version 1.0.23** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
+**Version 1.0.24** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
 
-1. Place `vsscpmod_1.0.23.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
+1. Place `vsscpmod_1.0.24.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
 2. For multiplayer, install the same version on the server and every client. Restart the game and server after installing or updating.
 3. Each compatibility patch activates when its corresponding mods are enabled. You can use any subset of the mods listed below.
 
@@ -26,6 +26,8 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 | Logging, Carry On | Preserves items stored in logs during transport. A recovery command releases a log if your hands get stuck. |
 | Stone Quarry, Carry On | Completed cuts place slabs in supported, open spaces. The original rock stays intact if space or permissions are insufficient or an entity blocks placement. Carried slabs retain their block entity contents. |
 | Cart and boat cargo | Checks for consecutive cargo slots, supports loading and unloading slabs, and lets players recover slabs from older saves. |
+| Ground storage | Cleans up failed new piles and resyncs the active slot. |
+| Shipwright, Carry On | Enables carrying crates onto the Faering. Boat crates retain their capacity and contents through deposits and unloading. |
 | Fences, Fields of Salt | Keeps reinforcement and locks when fences reconnect. Fixes rock connections in Fields of Salt. |
 | Chiseled blocks and microblocks | Fixes blocks disappearing after snow melts. Corrects stale snow cover as chunks load. |
 | QP Chisel Tools 1.17.9 | The hand planer follows the displayed mode. Only successful edits with the planer or mega pantograph count toward wear and undo history. The door tool uses the target shape for the first closed state, then reads the copy on the server. Each tool slot keeps its own linked selection. |
@@ -34,6 +36,7 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 
 | Mod or feature | What changes |
 | --- | --- |
+| Butchering | Field harvest intact carcasses after picking them up and placing them on the ground. Animal weight and the configured field yield still apply. |
 | Equus, Cartwright’s Caravan | Adult horses can pull wide and slim handcarts with carriage shafts. The horse, shafts and cart share a collision box, stop together at obstacles and stay hitched. |
 | Jaunt, Catch Livestock | Right-click and the catch hotkey skip adult Equus horses so players can remove tack. Foals and other animals keep their usual capture rules. |
 | Jaunt | Skips incomplete equipment slots when a mount takes damage. Valid armor still reduces damage and wears down. The riding HUD shows stamina percentages and lets mouse input pass through. |
@@ -59,6 +62,12 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 | Information restrictions | Server settings control time, coordinates, debug information and query commands. Immersive Maps API manages paper map display. |
 
 ## Player guide
+
+### Boat crates and ground carcasses
+
+**Boat crates**　Carry a crate in both hands with Carry On. Aim at an empty crate point on a Faering, Catboat or Drakkar, then hold the carry key (left Shift by default) and the right mouse button. Stay near the center of the boat for Carry On's reach check. Use **Shift + right-click** to add one item, **Shift + Ctrl + right-click** to add a stack and right-click to take one item. Each crate stores one item type.
+
+**Ground carcasses**　Place an intact Butchering carcass on the ground. Aim at it with a knife and hold **Shift + right-click** until the drops appear. Skinned, bled, rotten or fully scavenged remains cannot be field harvested. Older carcasses need their saved `AnimalDrops` data.
 
 ### Horse-drawn handcarts
 

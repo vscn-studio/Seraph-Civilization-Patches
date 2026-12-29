@@ -15,6 +15,7 @@ AssemblyLoadContext.Default.Resolving += (context, name) => {
 switch (suite)
 {
     case "core":
+        PlacementChecks.Run();
         AnimalBreedingChecks.Run("");
         PlayerChunkChecks.Run();
         ChunkLoadBlockExchangeChecks.Run();
@@ -27,6 +28,8 @@ switch (suite)
         FenceReinforcementChecks.Run(game);
         InventoryDiagnosticsChecks.Run();
         break;
+    case "placement": PlacementChecks.Run(); break;
+    case "pack-interaction": PackInteractionChecks.Run(extra); break;
     case "chunk-load": ChunkLoadBlockExchangeChecks.Run(); ChiselRecoveryChecks.Run(); break;
     case "player-chunk": PlayerChunkChecks.Run(); break;
     case "quarry": QuarryCarryOnChecks.Run(root); QuarryChecks.Run(root); break;

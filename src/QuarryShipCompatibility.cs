@@ -69,6 +69,7 @@ internal sealed class QuarryShipCompatibility : IDisposable
         if (!api.ModLoader.IsModEnabled("shipwright") && !api.ModLoader.IsModEnabled("cartwrightscaravan")) return null;
         if (owners.Count == 0)
         {
+            if (api.ModLoader.IsModEnabled("shipwright")) ShipCrateCompatibility.Install(harmony);
             if (api.ModLoader.IsModEnabled("equusferus") && api.ModLoader.IsModEnabled("cartwrightscaravan"))
                 harmony.Patch(AccessTools.Method(typeof(EntityBehaviorControlledPhysics), nameof(EntityBehaviorControlledPhysics.ApplyTests)),
                     prefix: new HarmonyMethod(typeof(HorseCartBody), nameof(HorseCartBody.BeforePhysics)),
@@ -143,6 +144,13 @@ internal sealed class QuarryShipCompatibility : IDisposable
 // Validate all adapted attachment points, including those that do not accept slabs.
 internal class VehicleCargoSlot(InventoryBase inventory, string[] categories, EntityBehaviorAttachable behavior, int index) : ItemSlotWearable(inventory, categories)
 {
+    public override void OnItemSlotModified(ItemStack stack)
+    {
+        if (Itemstack is { Block: BlockCrate } crate && QuarryShipCargoBehavior.IsShip(behavior.entity))
+            ShipCrateCompatibility.CompleteSlots(crate);
+        base.OnItemSlotModified(stack);
+    }
+
     public override bool CanHold(ItemSlot source) => ValidateAdmission(source, () => base.CanHold(source));
     public override bool CanTakeFrom(ItemSlot source, EnumMergePriority priority = EnumMergePriority.AutoMerge) =>
         ValidateAdmission(source, () => base.CanTakeFrom(source, priority));

@@ -62,9 +62,6 @@ static class QuarryCarryOnChecks
         var chunk = Proxy.Create<IWorldChunk>((_, _) => null);
         int drops = 0, finished = 0, updates = 0;
         bool permit = false, occupied = false;
-        string? error = null;
-        string? errorCode = null;
-        string language = "zh-cn";
         var reinforcement = new ModSystemBlockReinforcement();
         BlockEntity? placed = null;
         ICoreServerAPI api = null!;
@@ -99,9 +96,10 @@ static class QuarryCarryOnChecks
         });
         var entity = new EntityPlayer();
         var playerData = Proxy.Create<IWorldPlayerData>((m, _) => m.Name == "get_CurrentGameMode" ? EnumGameMode.Survival : null);
-        var player = Proxy.Create<IServerPlayer>((m, a) => m.Name switch {
-            "get_Entity" => entity, "get_LanguageCode" => language, "get_WorldData" => playerData,
-            "SendIngameError" => (errorCode, error) = ((string)a![0]!, (string)a[1]!), _ => null });
+        var player = (TestServerPlayer)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(TestServerPlayer));
+        player.Entity = entity;
+        player.Language = "zh-cn";
+        player.WorldData = playerData;
         world = Proxy.Create<IServerWorldAccessor>((m, a) => m.Name switch {
             "get_Api" => api, "get_BlockAccessor" => accessor, "get_Side" => EnumAppSide.Server, "get_Claims" => claims,
             "get_Blocks" => all, "get_Logger" => logger, "get_Rand" => Random.Shared, "PlayerByUid" => player,
@@ -153,7 +151,7 @@ static class QuarryCarryOnChecks
             system.StartServerSide(api);
             Check(!permissionHook && guard != null, "Carry On's build permission probe is not a mining event");
             Cut();
-            Check(error?.Contains("原岩") == true && drops == 0 && finished == 0 && map.Values.Count(b => b == rock) == 25,
+            Check(player.ErrorMessage?.Contains("原岩") == true && drops == 0 && finished == 0 && map.Values.Count(b => b == rock) == 25,
                 "unsupported cut leaves all rocks and plugs intact with localized feedback");
             map[target.DownCopy()] = floor;
             map[other.DownCopy()] = floor;
@@ -180,10 +178,10 @@ static class QuarryCarryOnChecks
                 return handling;
             }
             Check(Mine(target) == EnumHandling.PreventSubsequent
-                && errorCode == "ingameerror-noprivilege-buildbreak-vsscpmod-quarry-carryon-only"
-                && error == "请使用 Carry On 搬运石板。", "localized controller denial");
-            language = "en";
-            Check(Mine(other) == EnumHandling.PreventSubsequent && error == "Use Carry On to move this slab.", "localized multiblock denial");
+                && player.Error == "ingameerror-noprivilege-buildbreak-vsscpmod-quarry-carryon-only"
+                && player.ErrorMessage == "请使用 Carry On 搬运石板。", "localized controller denial");
+            player.Language = "en";
+            Check(Mine(other) == EnumHandling.PreventSubsequent && player.ErrorMessage == "Use Carry On to move this slab.", "localized multiblock denial");
             Check(Mine(target.DownCopy()) == EnumHandling.PassThrough, "ordinary mining remains available");
             var client = Proxy.Create<ICoreAPI>((m, a) => m.Name == "get_Side" ? EnumAppSide.Client : m.Invoke(api, a));
             new QuarryCarryOnCompatibilitySystem().AssetsFinalize(client);

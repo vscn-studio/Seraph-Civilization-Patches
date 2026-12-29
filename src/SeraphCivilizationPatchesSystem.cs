@@ -28,6 +28,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
     private KometFontCompatibility? kometFonts;
     private QuarryLoadShaders? quarryShaders;
     private QuarryShipCompatibility? quarryShip;
+    private PlacementCompatibility? placement;
+    private GroundCarcassCompatibility? groundCarcass;
     private ICoreClientAPI? cartClient;
     private LegacyHorsePlowCleanup? legacyHorsePlowCleanup;
     private ChromiumSulfateCookingCompatibility? chromiumSulfate;
@@ -47,6 +49,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
 
     public override double ExecuteOrder() => 1.4;
 
+    public override void AssetsFinalize(ICoreAPI api) => ShipCrateCompatibility.CompleteBehaviors(api);
+
     public override void Start(ICoreAPI api)
     {
         api.RegisterBlockBehaviorClass("VsscpmodQuarryShipCargo", typeof(QuarryShipCargoBehavior));
@@ -61,6 +65,8 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         chiselTools = ChiselToolsCompatibility.TryCreate(api);
         loggingCarryOn = LoggingCarryOnCompatibility.TryCreate(api);
         quarryShip = QuarryShipCompatibility.TryCreate(api);
+        placement = PlacementCompatibility.Install();
+        groundCarcass = GroundCarcassCompatibility.TryCreate(api);
         chromiumSulfate = ChromiumSulfateCookingCompatibility.TryCreate(api);
         api.RegisterBlockEntityBehaviorClass("VsscpmodCookingTopDishMesh", typeof(CookingTopDishMesh));
         rusticCookery = RusticCookeryCompatibility.TryCreate(api);
@@ -187,6 +193,10 @@ public sealed class SeraphCivilizationPatchesSystem : ModSystem
         toolsmithCrafting = null;
         quarryShip?.Dispose();
         quarryShip = null;
+        placement?.Dispose();
+        placement = null;
+        groundCarcass?.Dispose();
+        groundCarcass = null;
         legacyHorsePlowCleanup?.Dispose();
         legacyHorsePlowCleanup = null;
         kometHotkeys?.Dispose();
