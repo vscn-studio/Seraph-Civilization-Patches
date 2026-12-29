@@ -9,6 +9,7 @@ static class TestPackages
             ["Komet-3.0.0-pre.3.zip"] = "komet",
             ["Primitive Survival-5.1.4.zip"] = "primitivesurvival",
             ["Fields of Salt-1.2.5.zip"] = "fieldsofsalt",
+            ["betterbonfires-1.0.0.zip"] = "betterbonfires",
             ["Shipwright_ Vessels of Distant Shores-1.5.0.zip"] = "shipwright",
             ["Envelopes-3.9.1.zip"] = "envelopes",
             ["HeraldryCapes-v2.0.0.zip"] = "capes",

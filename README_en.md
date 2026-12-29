@@ -79,7 +79,7 @@ See **Horse-drawn handcarts** in the survival handbook for the crafting grid and
 
 ### Roasting dishes and drying racks
 
-**Roasting dishes** — Sear meat in a Rustic Cookery roasting dish in the cooking slot of a stone firepit or stone bake oven. Hold tongs in your off hand and add the vegetables and braising liquid the recipe calls for. Pick up the dish with an empty main hand and finish cooking in the baking slot of a preheated stone oven.
+**Roasting dishes** — Sear meat in a Rustic Cookery roasting dish on a Better Bonfires stone-ring firepit or in the cooking slot of a stone bake oven. Hold tongs in your off hand and add the vegetables and braising liquid the recipe calls for. Pick up the dish with an empty main hand and finish cooking in the baking slot of a preheated stone oven.
 
 **Drying racks** — Cottage Industry’s usual smoking conditions apply. Butchering recipes take priority.
 

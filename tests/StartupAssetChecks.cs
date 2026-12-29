@@ -34,12 +34,14 @@ static class StartupAssetChecks
             return reader.ReadToEnd();
         }
         const string salt = "Fields of Salt-1.2.5.zip", ship = "Shipwright_ Vessels of Distant Shores-1.5.0.zip", envelopes = "Envelopes-3.9.1.zip";
+        const string firepit = "betterbonfires:blocktypes/stonefirepit.json";
         var originals = new Dictionary<string, string> {
+            [firepit] = Read("betterbonfires-1.0.0.zip", "assets/betterbonfires/blocktypes/stonefirepit.json"),
             ["fieldsofsalt:recipes/grid/connector.json"] = Read(salt, "assets/fieldsofsalt/recipes/grid/connector.json"),
             ["shipwright:shapes/entity/drakkar.json"] = Read(ship, "assets/shipwright/shapes/entity/drakkar.json"),
             ["envelopes:itemtypes/signetring.json"] = Read(envelopes, "assets/envelopes/itemtypes/signetring.json")
         };
-        string[] patchNames = ["fieldsofsalt-connector-rock", "shipwright-drakkar-faces", "envelopes-signetring-engraving", "envelopes-signetring-preview"];
+        string[] patchNames = ["fieldsofsalt-connector-rock", "shipwright-drakkar-faces", "envelopes-signetring-engraving", "envelopes-signetring-preview", "rusticcookery-stonefirepit"];
         var patches = patchNames.ToDictionary(n => "vsscpmod:patches/compatibility/" + n + ".json",
             n => File.ReadAllText(Path.Combine(root, "assets/vsscpmod/patches/compatibility/" + n + ".json")));
         var messages = new List<(string level, string text)>();
@@ -52,7 +54,7 @@ static class StartupAssetChecks
             "set_Data" => Write((byte[])a![0]!, write), "ToText" => Encoding.UTF8.GetString(read()),
             "ToObject" => JsonConvert.DeserializeObject(Encoding.UTF8.GetString(read()), m.GetGenericArguments()[0]), _ => null
         });
-        Dictionary<string, string> Apply(EnumAppSide side, bool enabled)
+        Dictionary<string, string> Apply(EnumAppSide side, params string[] enabled)
         {
             messages.Clear();
             var data = originals.ToDictionary(k => k.Key, k => Encoding.UTF8.GetBytes(k.Value));
@@ -65,7 +67,7 @@ static class StartupAssetChecks
                     ? assetsByCode.GetValueOrDefault(loc.ToString()) : null, _ => null
             });
             var mods = Proxy.Create<IModLoader>((m, _) => m.Name == "get_Mods"
-                ? (IEnumerable<Mod>)(enabled ? new Mod[] { new TestMod("fieldsofsalt"), new TestMod("shipwright"), new TestMod("envelopes") } : []) : null);
+                ? enabled.Select(id => (Mod)new TestMod(id)).ToArray() : null);
             var world = Proxy.Create<IWorldAccessor>((m, _) => m.Name switch {
                 "get_Logger" => logger, "get_Config" => new TreeAttribute(), _ => null
             });
@@ -74,15 +76,25 @@ static class StartupAssetChecks
                 "get_World" => world, "get_Side" => side, _ => null
             });
             new ModJsonPatchLoader().AssetsLoaded(api);
-            Check(!messages.Any(m => m.level == "Error"), $"actual asset loader: {side}, mods={enabled}, no errors");
+            Check(!messages.Any(m => m.level == "Error"), $"actual asset loader: {side}, mods={string.Join(",", enabled)}, no errors");
             return data.ToDictionary(k => k.Key, k => Encoding.UTF8.GetString(k.Value));
         }
         foreach (var side in new[] { EnumAppSide.Client, EnumAppSide.Server })
-            Check(Apply(side, false).All(k => k.Value == originals[k.Key]), $"{side}: optional mods absent, assets untouched");
-        var server = Apply(EnumAppSide.Server, true);
-        var client = Apply(EnumAppSide.Client, true);
+            Check(Apply(side).All(k => k.Value == originals[k.Key]), $"{side}: optional mods absent, assets untouched");
+        string[] installed = ["fieldsofsalt", "shipwright", "envelopes", "betterbonfires", "rusticcookery"];
+        var server = Apply(EnumAppSide.Server, installed);
+        var client = Apply(EnumAppSide.Client, installed);
         Check(server["shipwright:shapes/entity/drakkar.json"] == originals["shipwright:shapes/entity/drakkar.json"] &&
             client.Where(k => !k.Key.StartsWith("shipwright:")).All(k => k.Value == originals[k.Key]), "patches run only on the asset-owning side");
+
+        var stoneFirepit = JObject.Parse(server[firepit]);
+        Check((string?)stoneFirepit["behaviors"]![0]!["name"] == "RusticCookeryBraising"
+            && stoneFirepit["behaviors"]!.Count(b => (string?)b["name"] == "RusticCookeryBraising") == 1
+            && stoneFirepit["entityBehaviors"]!.Count(b => (string?)b["name"] == "RusticCookeryBraisingSound") == 1,
+            "Better Bonfires stone firepit gets one priority braising interaction and one sound without SLSS");
+        foreach (string id in new[] { "betterbonfires", "rusticcookery" })
+            Check(Apply(EnumAppSide.Server, id, "vsslssmod")[firepit] == originals[firepit],
+                $"SLSS with {id} alone leaves the stone firepit untouched");
 
         // Expand and resolve the actual grid recipe against every supported rock,
         // plus the extra polished obsidian that triggered the installed error.

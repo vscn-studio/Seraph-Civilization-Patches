@@ -5,11 +5,13 @@
 ## 1.0.24 — 2026-12-30
 
 **中文**
+- Rustic Cookery 的烤盘交互和煎肉音效改为适配 Better Bonfires 的围石篝火，移除对 SLSS 旧围石篝火的补丁。
 - 地面物品堆首次转移失败时清理空堆，同步手持栏并保护已有堆。
 - Butchering 1.14.3 的完整尸体放回地面后可用小刀野外屠宰。沿用野外掉落倍率，产物掉在地上。
 - 为 Shipwright 1.5.1 的 Faering 补齐 Carry On 搬运行为，修正船用板条箱缺少空槽、换箱后沿用旧内容及批量存入被冲刺键拦截的问题。
 
 **English**
+- Moved Rustic Cookery roasting dish interactions and searing sounds from the retired SLSS stone firepit to the Better Bonfires stone-ring firepit.
 - Clean up failed ground storage transfers, resync the active slot and protect existing piles.
 - Allow field harvesting of intact Butchering 1.14.3 carcasses placed back on the ground. The configured field yield applies and the items drop at the carcass.
 - Enable Carry On for Shipwright 1.5.1's Faering. Restore missing empty crate slots, refresh contents after replacing a crate and allow bulk deposits when Ctrl also triggers sprint.
