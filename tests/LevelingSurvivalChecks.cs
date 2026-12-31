@@ -2,7 +2,6 @@ using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using HarmonyLib;
 using ProtoBuf;
@@ -46,15 +45,23 @@ static class LevelingSurvivalChecks
 
     public static void Run(string root, string survivalDirectory)
     {
-        if (OperatingSystem.IsWindows()) SetDllDirectory("E:/vintagestory/Vintagestory/Lib");
         var deps = Path.Combine(root, "tests/dependencies/leveling");
         survivalDirectory = Path.GetFullPath(survivalDirectory.Length == 0 ? Path.Combine(deps, "survival") : survivalDirectory);
         AssemblyLoadContext.Default.Resolving += (context, name) => {
             var path = Path.Combine(survivalDirectory, name.Name + ".dll");
             return File.Exists(path) ? context.LoadFromAssemblyPath(path) : null;
         };
-        var slss = Assembly.LoadFrom(Path.Combine(survivalDirectory, "vsslssmod.dll"));
-        var leveling = Assembly.LoadFrom(Path.Combine(deps, "leveling/SeraphLeveling.dll")).GetType("SeraphLeveling.SeraphLevelingModSystem", true)!;
+        string levelingDirectory = survivalDirectory;
+        if (!File.Exists(Path.Combine(survivalDirectory, "vsslssmod.dll")))
+        {
+            TestPackages.LoadAssembly(survivalDirectory, "vsslssmod.Core", "vsslssmod-*.zip");
+            TestPackages.LoadAssembly(survivalDirectory, "vsslssmod.Application", "vsslssmod-*.zip");
+        }
+        else if (!File.Exists(Path.Combine(survivalDirectory, "SeraphLeveling.dll")))
+            levelingDirectory = Path.Combine(deps, "leveling");
+        var slss = TestPackages.LoadAssembly(survivalDirectory, "vsslssmod", "vsslssmod-*.zip");
+        var leveling = TestPackages.LoadAssembly(levelingDirectory, "SeraphLeveling", "Seraph Leveling-*.zip")
+            .GetType("SeraphLeveling.SeraphLevelingModSystem", true)!;
         var assembly = typeof(SeraphCivilizationPatchesSystem).Assembly;
         var integration = assembly.GetType("SeraphCivilizationPatches.LevelingSurvivalCompatibility", true)!;
         var effects = assembly.GetType("SeraphCivilizationPatches.LevelingEffects", true)!;
@@ -111,10 +118,12 @@ static class LevelingSurvivalChecks
         }
         enabled.UnionWith(["seraphleveling", "vsslssmod"]);
         var host = new Harmony("vsscpmod.tests.leveling-host");
-        // A legacy wrapper may still exist even when Snapshot no longer calls it.
-        var functionMetrics = PatchProcessor.GetOriginalInstructions(AccessTools.Method(coordinator, "Snapshot"))
+        // Follow the active snapshot path. SLSS 1.0.45 adds a projection before the builder.
+        MethodInfo MetricsCall(MethodInfo caller) => PatchProcessor.GetOriginalInstructions(caller)
             .Select(instruction => instruction.operand).OfType<MethodInfo>()
-            .Single(method => method.DeclaringType == coordinator && method.Name is "BuildFunctionMetrics" or "FunctionMetrics");
+            .Single(method => method.DeclaringType == coordinator && method.Name is "ProjectFunctionMetrics" or "BuildFunctionMetrics" or "FunctionMetrics");
+        var functionMetrics = MetricsCall(AccessTools.Method(coordinator, "Snapshot"));
+        if (functionMetrics.Name == "ProjectFunctionMetrics") functionMetrics = MetricsCall(functionMetrics);
         var actionFunctions = AccessTools.Method(coordinator, "ActionFunctions");
         host.Patch(functionMetrics, prefix: new HarmonyMethod(typeof(LevelingSurvivalChecks), nameof(HostMetrics)));
         host.Patch(actionFunctions, prefix: new HarmonyMethod(typeof(LevelingSurvivalChecks), nameof(HostActions)));
@@ -336,8 +345,6 @@ static class LevelingSurvivalChecks
             Check(!messages.Any(m => m.StartsWith("Warning")), "no compatibility fallback warnings during supported paths");
         }
         finally { display?.Dispose(); fix?.Dispose(); second?.Dispose(); host.UnpatchAll(host.Id); action = null; }
-        Console.WriteLine($"Leveling/SLSS checks passed: {checks}; SLSS {slss.Location}");
+        Console.WriteLine($"Leveling/SLSS checks passed: {checks}; SLSS {slss.GetName().Version}");
     }
-    [DllImport("kernel32", CharSet = CharSet.Unicode)]
-    private static extern bool SetDllDirectory(string path);
 }

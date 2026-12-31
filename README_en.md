@@ -6,9 +6,9 @@ Compatibility fixes for the Seraph Civilization modpack for Vintage Story. The p
 
 ## Installation
 
-**Version 1.0.24** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
+**Version 1.0.25** · Mod ID `vsscpmod` · Vintage Story **1.22.3+**
 
-1. Place `vsscpmod_1.0.24.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
+1. Place `vsscpmod_1.0.25.zip` in the `Mods` folder of your game data directory. Leave the archive zipped and remove any older version.
 2. For multiplayer, install the same version on the server and every client. Restart the game and server after installing or updating.
 3. Each compatibility patch activates when its corresponding mods are enabled. You can use any subset of the mods listed below.
 
@@ -121,8 +121,8 @@ On first startup the server creates `ModConfig/vsscpmod-privacy.json` in its gam
 | Field | Effect when enabled |
 | --- | --- |
 | `InformationRestrictionsEnabled` | Enables information restrictions. Set it to `false` to disable all restrictions below. |
-| `HideTime` | Hides the exact time. |
-| `HideCoordinates` | Hides coordinates. |
+| `HideTime` | Hides exact game time, including AstraTerra’s astrolabe clocks and observation times. Latitude and sidereal angle in `.stars debug` and Vintage Fireworks’ real-world server clock and show durations stay visible. |
+| `HideCoordinates` | Hides coordinates, including the translocator destination shown by Extra Info. |
 | `HideDebugInfo` | Hides related debug information. |
 | `BlockInformationCommands` | Blocks queries for information covered by the active restrictions. |
 | `RedactCoordinateNotifications` | Removes coordinates from notifications. |

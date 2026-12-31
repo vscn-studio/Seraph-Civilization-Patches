@@ -1,11 +1,12 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using HarmonyLib;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
-using Vintagestory.API.Datastructures;
+using Vintagestory.GameContent;
 
 namespace SeraphCivilizationPatches;
 
@@ -21,6 +22,7 @@ internal sealed class InformationDisplayPatches : IDisposable
     private readonly ICoreClientAPI api;
     private readonly ConditionalWeakTable<GuiElementDynamicText, TrackedText> texts = new();
     private readonly ConditionalWeakTable<GuiElementHoverText, TrackedText> hovers = new();
+    private static readonly Regex ObservationClock = new(@"(day -?\d+, |第 -?\d+ 天 )\d{1,2}:\d{2}(?= — (?:alt|高度角) )", RegexOptions.Compiled);
     private static readonly Regex Clock = new(@"(?<!\d)\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex CoordinateTriple = new(@"(?<![\d.])-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?(?![\d.])", RegexOptions.Compiled);
     private static readonly HashSet<string> HiddenDebugKeys = new(StringComparer.OrdinalIgnoreCase)
@@ -46,6 +48,21 @@ internal sealed class InformationDisplayPatches : IDisposable
             prefix: new HarmonyMethod(typeof(InformationDisplayPatches), nameof(FilterHoverText)));
         harmony.Patch(AccessTools.Method(typeof(GuiElementHoverText), "RenderInteractiveElements"),
             prefix: new HarmonyMethod(typeof(InformationDisplayPatches), nameof(RefreshHoverText)));
+        if (api.ModLoader.IsModEnabled("astraterra"))
+        {
+            Patch(harmony, "AstraTerra.Client.Rendering.AstrolabePlannerRenderer", "ReadSkyClockLine", nameof(FilterSkyClock), postfix: true);
+            Patch(harmony, "AstraTerra.Commands.SightingReport", "Describe", nameof(FilterSightings), postfix: true);
+            Patch(harmony, "AstraTerra.Constellations.ConstellationBookClient", "OnResponse", nameof(FilterSightingConfirmation));
+            var book = AccessTools.Constructor(typeof(GuiDialogReadonlyBook),
+                [typeof(ItemStack), typeof(ICoreClientAPI), typeof(TranscribePressedDelegate)]);
+            if (book != null)
+                harmony.Patch(book, prefix: new HarmonyMethod(typeof(InformationDisplayPatches), nameof(FilterJournal)) { priority = Priority.First });
+        }
+        if (api.ModLoader.IsModEnabled("extrainfo"))
+        {
+            harmony.Patch(AccessTools.DeclaredMethod(typeof(BlockEntityStaticTranslocator), nameof(BlockEntityStaticTranslocator.GetBlockInfo)),
+                postfix: new HarmonyMethod(typeof(InformationDisplayPatches), nameof(FilterTranslocator)) { after = ["extrainfo"], priority = Priority.Last });
+        }
     }
 
     internal static void Patch(Harmony harmony, string typeName, string methodName, string patchName, bool postfix = false)
@@ -74,11 +91,59 @@ internal sealed class InformationDisplayPatches : IDisposable
         => Lang.Get("vsscpmod:month-day", Lang.Get("month-" + calendar.MonthName),
             (int)(calendar.TotalDays % calendar.DaysPerMonth) + 1);
 
+    private static void FilterSkyClock(ref string __result)
+    {
+        if (!InformationRestrictions.ClientTimeRestricted) return;
+        // Read after AstraTerra's minute cache so an access change takes effect on the next frame.
+        const string separator = " — ";
+        int split = __result.IndexOf(separator, StringComparison.Ordinal);
+        __result = split < 0 ? RemoveClock(__result) : __result[(split + separator.Length)..];
+    }
+
+    // Keep the day and separator that the language pack uses to recognize a sighting.
+    private static string HideObservationTimes(string text) => ObservationClock.Replace(text, "$1--:--");
+
+    private static void FilterSightings(ref string __result)
+    {
+        if (InformationRestrictions.ClientTimeRestricted) __result = HideObservationTimes(__result);
+    }
+
+    private static void FilterSightingConfirmation(object __0)
+    {
+        if (!InformationRestrictions.ClientTimeRestricted) return;
+        FieldInfo? message = AccessTools.Field(__0.GetType(), "Message");
+        if (message?.GetValue(__0) is string text && text.StartsWith("Sighting #", StringComparison.Ordinal))
+            message.SetValue(__0, HideObservationTimes(text));
+    }
+
+    private static void FilterJournal(ref ItemStack __0)
+    {
+        if (!InformationRestrictions.ClientTimeRestricted || !__0.Attributes.HasAttribute("astraterraBookId")) return;
+        string text = __0.Attributes.GetString("text", "");
+        string filtered = HideObservationTimes(text);
+        if (filtered == text) return;
+        // Server-written pages are also present in old books. Only the reader gets a filtered copy.
+        __0 = __0.Clone();
+        __0.Attributes.SetString("text", filtered);
+    }
+
+    private static void FilterTranslocator(BlockEntityStaticTranslocator __instance, StringBuilder dsc)
+    {
+        if (!InformationRestrictions.ClientCoordinatesRestricted || __instance.Api is not ICoreClientAPI || __instance.tpLocation == null) return;
+        string text = dsc.ToString();
+        string filtered = HideCoordinateTriples(text);
+        if (filtered != text) dsc.Clear().Append(filtered);
+    }
+
     private static string? TextKind(GuiComposer composer, string? key) => composer.DialogName switch
     {
         "debugScreenText" => "debug",
         "coordinateshud" => "coordinates",
         "environment" when key == "dyntext" => "date",
+        // The show machine appends its block position to the composer name.
+        "vfshoweditor" when key == "info" => "fireworks",
+        string name when name.StartsWith("vfshow", StringComparison.Ordinal)
+            && key is "clock" or "status" or "durationText" => "fireworks",
         _ => null
     };
 
@@ -138,9 +203,9 @@ internal sealed class InformationDisplayPatches : IDisposable
     {
         if (kind == "coordinates") return InformationRestrictions.ClientCoordinatesRestricted ? string.Empty : text;
         if (kind == "date") return InformationRestrictions.ClientTimeRestricted ? RemoveClock(text) : text;
-        if (kind == "generic")
+        if (kind is "generic" or "fireworks")
         {
-            if (InformationRestrictions.ClientTimeRestricted) text = RemoveClock(text);
+            if (kind == "generic" && InformationRestrictions.ClientTimeRestricted) text = RemoveClock(text);
             if (InformationRestrictions.ClientCoordinateNotificationsRestricted) text = HideCoordinateTriples(text);
             return text;
         }

@@ -6,9 +6,9 @@
 
 ## 安装
 
-**版本 1.0.24** · 模组 ID `vsscpmod` · Vintage Story **1.22.3+**
+**版本 1.0.25** · 模组 ID `vsscpmod` · Vintage Story **1.22.3+**
 
-1. 将 `vsscpmod_1.0.24.zip` 放入游戏数据目录的 `Mods` 文件夹，无需解压。更新时移除旧版本。
+1. 将 `vsscpmod_1.0.25.zip` 放入游戏数据目录的 `Mods` 文件夹，无需解压。更新时移除旧版本。
 2. 多人游戏中，服务端和所有客户端都要安装同一版本。安装或更新后，重启游戏和服务器。
 3. 各项兼容补丁随对应模组启用。无需安装下表中的全部模组。
 
@@ -129,8 +129,8 @@
 | 字段 | 开启时的效果 |
 | --- | --- |
 | `InformationRestrictionsEnabled` | 启用信息限制。设为 `false` 后，下列限制全部停用。 |
-| `HideTime` | 隐藏精确时间。 |
-| `HideCoordinates` | 隐藏坐标。 |
+| `HideTime` | 隐藏精确游戏时间，包括 AstraTerra 星盘与观测记录的时分。保留 `.stars debug` 的纬度、恒星时角，以及 Vintage Fireworks 的现实服务器时间和演出时长。 |
+| `HideCoordinates` | 隐藏坐标，包括 Extra Info 显示的传送器目的地坐标。 |
 | `HideDebugInfo` | 隐藏相关调试信息。 |
 | `BlockInformationCommands` | 根据已启用的限制拦截对应查询指令。 |
 | `RedactCoordinateNotifications` | 隐去通知中的坐标。 |

@@ -30,9 +30,9 @@ static class LoggingChecks
             string file = Path.Combine(modDirectory, name.Name + ".dll");
             return File.Exists(file) ? context.LoadFromAssemblyPath(file) : null;
         };
-        Assembly.LoadFrom(Path.Combine(modDirectory, "CarryOnLib.dll"));
-        Assembly logging = Assembly.LoadFrom(Path.Combine(modDirectory, "LoggingMod.dll"));
-        Assembly carryOn = Assembly.LoadFrom(Path.Combine(modDirectory, "CarryOn.dll"));
+        TestPackages.LoadAssembly(modDirectory, "CarryOnLib", "CarryOnLib-*.zip");
+        Assembly logging = TestPackages.LoadAssembly(modDirectory, "LoggingMod", "Logging Expanded-*.zip");
+        Assembly carryOn = TestPackages.LoadAssembly(modDirectory, "CarryOn", "CarryOn-*.zip");
         Type T(string name) => AccessTools.TypeByName(name) ?? throw new TypeLoadException(name);
         Type compatibility = typeof(SeraphCivilizationPatches.SeraphCivilizationPatchesSystem).Assembly
             .GetType("SeraphCivilizationPatches.LoggingCarryOnCompatibility", true)!;
@@ -102,6 +102,7 @@ static class LoggingChecks
         {
             "get_Api" => api, "get_Side" => side, "get_BlockAccessor" => accessor,
             "get_Logger" => logger, "PlayerByUid" => owner,
+            "GetIntersectingEntities" => Array.Empty<Entity>(),
             "get_Claims" => Proxy.Create<ILandClaimAPI>((m, _) => m.Name == "TryAccess" ? true : null),
             "GetBlock" => a![0] is int id ? id == 1 ? logs : id == 2 ? trunk : air
                 : a![0] is AssetLocation code && code.Domain == "loggingmod" ? trunk : air,
@@ -207,7 +208,7 @@ static class LoggingChecks
             Place(Carried(Stack(Attrs()), DetachData()));
             Check(LogCount() == 0, "reproduce 36 logs being cleared by CarryOn's generic detach inventory");
             fix = (IDisposable?)compatibility.GetMethod("TryCreate")!.Invoke(null, [api]);
-            Check(fix != null, "all runtime hooks install against Logging 0.3.6 and CarryOn pre.8");
+            Check(fix != null, "all runtime hooks install against the supplied Logging and Carry On assemblies");
             Check(!messages.Any(m => m.Contains("compatibility unavailable")), "runtime installation reports no warning");
             foreach (var method in new[] { restore, tryPlace, takeWorld, AccessTools.Method(stateType, "SetCarried") })
                 Check(Harmony.GetPatchInfo(method)?.Owners.Contains("vsscpmod.logging-carryon") == true,

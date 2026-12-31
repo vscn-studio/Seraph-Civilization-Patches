@@ -1,10 +1,13 @@
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 
 string root = Path.GetFullPath(args.ElementAtOrDefault(0) ?? ".");
 string game = Path.GetFullPath(args.ElementAtOrDefault(1) ?? "E:/vintagestory/Vintagestory");
 string suite = args.ElementAtOrDefault(2) ?? "core";
 string extra = args.ElementAtOrDefault(3) ?? "";
+if (OperatingSystem.IsWindows() && suite is "leveling-survival" or "information-mods")
+    SetDllDirectory(Path.Combine(game, "Lib"));
 AssemblyLoadContext.Default.Resolving += (context, name) => {
     foreach (var directory in new[] { game, Path.Combine(game, "Lib"), Path.Combine(game, "Mods") }) {
         string file = Path.Combine(directory, name.Name + ".dll");
@@ -30,6 +33,7 @@ switch (suite)
         break;
     case "placement": PlacementChecks.Run(); break;
     case "pack-interaction": PackInteractionChecks.Run(extra); break;
+    case "information-mods": InformationModChecks.Run(extra); break;
     case "chunk-load": ChunkLoadBlockExchangeChecks.Run(); ChiselRecoveryChecks.Run(); break;
     case "player-chunk": PlayerChunkChecks.Run(); break;
     case "quarry": QuarryCarryOnChecks.Run(root); QuarryChecks.Run(root); break;
@@ -72,3 +76,6 @@ switch (suite)
     default: throw new ArgumentException("Unknown test suite: " + suite);
 }
 Console.WriteLine("Suite passed: " + suite);
+
+[DllImport("kernel32", CharSet = CharSet.Unicode)]
+static extern bool SetDllDirectory(string path);

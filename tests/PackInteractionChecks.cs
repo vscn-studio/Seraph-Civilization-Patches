@@ -1,6 +1,5 @@
 using System.IO.Compression;
 using System.Reflection;
-using System.Runtime.Loader;
 using HarmonyLib;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -13,15 +12,7 @@ static class PackInteractionChecks
 {
     public static void Run(string mods)
     {
-        Assembly Load(string name)
-        {
-            using var archive = ZipFile.OpenRead(Directory.GetFiles(mods, name + "-*.zip").Single());
-            using var file = archive.GetEntry(name + ".dll")!.Open();
-            using var bytes = new MemoryStream();
-            file.CopyTo(bytes);
-            bytes.Position = 0;
-            return AssemblyLoadContext.Default.LoadFromStream(bytes);
-        }
+        Assembly Load(string name) => TestPackages.LoadAssembly(mods, name, name + "-*.zip");
         Carcasses(Load("Butchering"));
         var library = Load("CarryOnLib");
         Ships(mods, library, Load("CarryOn"));

@@ -4,7 +4,7 @@
   "name": "Seraph Civilization Patches",
   "authors": ["HansJack"],
   "description": "Compatibility fixes for crafting, hauling, vehicles and painting in Seraph Civilization.",
-  "version": "1.0.24",
+  "version": "1.0.25",
   "side": "Universal",
   "requiredOnClient": true,
   "requiredOnServer": true,

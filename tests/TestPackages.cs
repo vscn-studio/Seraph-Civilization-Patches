@@ -1,8 +1,24 @@
 using System.IO.Compression;
+using System.Reflection;
+using System.Runtime.Loader;
 using System.Text.Json;
 
 static class TestPackages
 {
+    internal static Assembly LoadAssembly(string directory, string name, string packagePattern)
+    {
+        string file = name + ".dll";
+        string path = Path.Combine(directory, file);
+        if (File.Exists(path)) return Assembly.LoadFrom(path);
+
+        using var archive = ZipFile.OpenRead(Directory.EnumerateFiles(directory, packagePattern).Single());
+        using var entry = archive.GetEntry(file)?.Open() ?? throw new FileNotFoundException(file);
+        using var bytes = new MemoryStream();
+        entry.CopyTo(bytes);
+        bytes.Position = 0;
+        return AssemblyLoadContext.Default.LoadFromStream(bytes);
+    }
+
     internal static string Find(string directory, string expected)
     {
         var ids = new Dictionary<string, string> {

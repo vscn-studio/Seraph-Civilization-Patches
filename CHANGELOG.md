@@ -1,6 +1,22 @@
 # 更新日志 / Changelog
 
-本文记录 1.0.0 至 1.0.24 的版本更新。日期采用北京时间（UTC+08:00）。
+本文记录 1.0.0 至 1.0.25 的版本更新。日期采用北京时间（UTC+08:00）。
+
+## 1.0.25 — 2027-01-01
+
+**中文**
+
+- 开启 `HideTime` 后，隐藏 AstraTerra 星盘的当地时间和世界时间，以及观测书、`.stars sightings` 和记录成功提示中的时分。保留观测日期、角度以及 `.stars debug` 的纬度和恒星时角。
+- 开启 `HideCoordinates` 后，隐藏 Extra Info 传送器提示中的目的地坐标。
+- 修复时间过滤误删 Vintage Fireworks 的现实服务器时间、定时演出状态和演出时长的问题。
+- 更新回归测试，适配 Carry On 2.0.0 正式版和 SLSS 1.0.45，增加上述信息显示检查。
+
+**English**
+
+- With `HideTime` enabled, hide local and world clocks on the AstraTerra astrolabe and exact times in journals, `.stars sightings` and observation confirmations. Keep observation dates and angles, plus latitude and sidereal angle in `.stars debug`.
+- With `HideCoordinates` enabled, hide translocator destination coordinates in Extra Info tooltips.
+- Restore the real-world server clock, scheduled show status and show durations in Vintage Fireworks when time restrictions are active.
+- Update regression checks for the Carry On 2.0.0 release and SLSS 1.0.45 and cover the new display rules.
 
 ## 1.0.24 — 2026-12-30
 

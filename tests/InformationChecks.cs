@@ -25,6 +25,7 @@ static class InformationChecks
         Check((bool)blocks.Invoke(null, ["tp", true])! == false, "client command matcher does not block server-only /tp");
         Check((bool)blocks.Invoke(null, ["cp apos", true])!, "client .cp apos is restricted");
         Check((bool)blocks.Invoke(null, ["stars sightings", true])! == false, "AstraTerra observation records remain available");
+        Check((bool)blocks.Invoke(null, ["stars debug", true])! == false, "AstraTerra latitude and sidereal diagnostics remain available");
 
         Type displays = assembly.GetType("SeraphCivilizationPatches.InformationDisplayPatches")!;
         MethodInfo removeClock = displays.GetMethod("RemoveClock", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!;
